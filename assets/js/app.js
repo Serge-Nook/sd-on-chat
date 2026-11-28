@@ -337,7 +337,7 @@
 		this.hasMore = {};
 		this.editing = null;
 		this.build();
-		this.theme = new C.Theme( this.panel );
+		this.theme = new C.Theme( this.root );
 		this.applyTheme();
 		Store.views.push( this );
 		this.bind();
