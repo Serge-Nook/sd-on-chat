@@ -20,6 +20,13 @@ class WPSiteChat_Frontend {
 	private static $inline = false;
 
 	/**
+	 * Whether the app has been enqueued and localized.
+	 *
+	 * @var bool
+	 */
+	private static $enqueued = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -34,6 +41,22 @@ class WPSiteChat_Frontend {
 	 * Registers scripts and styles; enqueues them for chat users.
 	 */
 	public static function register_assets() {
+		self::register();
+		if ( WPSiteChat_Access::can_chat() ) {
+			self::enqueue();
+		} elseif ( is_admin_bar_showing() ) {
+			self::register();
+			wp_enqueue_style( 'wpsitechat' );
+		}
+	}
+
+	/**
+	 * Registers script and style handles (block themes may render shortcodes before wp_enqueue_scripts).
+	 */
+	public static function register() {
+		if ( wp_script_is( 'wpsitechat-app', 'registered' ) ) {
+			return;
+		}
 		$v   = WPSITECHAT_VERSION;
 		$url = WPSITECHAT_URL . 'assets/';
 		wp_register_style( 'wpsitechat', $url . 'css/chat.css', array(), $v );
@@ -42,20 +65,17 @@ class WPSiteChat_Frontend {
 		wp_register_script( 'wpsitechat-themes', $url . 'js/themes.js', array( 'wpsitechat-core' ), $v, true );
 		wp_register_script( 'wpsitechat-pickers', $url . 'js/pickers.js', array( 'wpsitechat-core' ), $v, true );
 		wp_register_script( 'wpsitechat-app', $url . 'js/app.js', array( 'wpsitechat-core', 'wpsitechat-themes', 'wpsitechat-pickers' ), $v, true );
-		if ( WPSiteChat_Access::can_chat() ) {
-			self::enqueue();
-		} elseif ( is_admin_bar_showing() ) {
-			wp_enqueue_style( 'wpsitechat' );
-		}
 	}
 
 	/**
 	 * Enqueues the chat app with its configuration.
 	 */
 	public static function enqueue() {
-		if ( wp_script_is( 'wpsitechat-app', 'enqueued' ) ) {
+		if ( self::$enqueued ) {
 			return;
 		}
+		self::$enqueued = true;
+		self::register();
 		wp_enqueue_style( 'wpsitechat' );
 		wp_enqueue_script( 'wpsitechat-app' );
 		wp_localize_script( 'wpsitechat-core', 'WPSiteChatConfig', self::config() );
@@ -69,14 +89,14 @@ class WPSiteChat_Frontend {
 	public static function config() {
 		$s = WPSiteChat_Settings::all();
 		return array(
-			'rest'       => esc_url_raw( rest_url( WPSiteChat_REST::NS . '/' ) ),
-			'nonce'      => wp_create_nonce( 'wp_rest' ),
-			'ajax'       => admin_url( 'admin-ajax.php' ),
-			'assets'     => WPSITECHAT_URL . 'assets/',
-			'version'    => WPSITECHAT_VERSION,
-			'me'         => WPSiteChat_REST::me_data(),
-			'global_id'  => WPSiteChat_Chats::global_id(),
-			'settings'   => array(
+			'rest'      => esc_url_raw( rest_url( WPSiteChat_REST::NS . '/' ) ),
+			'nonce'     => wp_create_nonce( 'wp_rest' ),
+			'ajax'      => admin_url( 'admin-ajax.php' ),
+			'assets'    => WPSITECHAT_URL . 'assets/',
+			'version'   => WPSITECHAT_VERSION,
+			'me'        => WPSiteChat_REST::me_data(),
+			'global_id' => WPSiteChat_Chats::global_id(),
+			'settings'  => array(
 				'poll'               => max( 2, (int) $s['poll_interval'] ),
 				'max_length'         => (int) $s['max_length'],
 				'edit_minutes'       => (int) $s['edit_minutes'],
@@ -94,8 +114,8 @@ class WPSiteChat_Frontend {
 				'themes'             => WPSiteChat_Settings::THEMES,
 				'animated'           => WPSiteChat_Settings::ANIMATED_THEMES,
 			),
-			'locale'     => str_replace( '_', '-', determine_locale() ),
-			'i18n'       => self::strings(),
+			'locale'    => str_replace( '_', '-', determine_locale() ),
+			'i18n'      => self::strings(),
 		);
 	}
 
@@ -106,88 +126,88 @@ class WPSiteChat_Frontend {
 	 */
 	public static function strings() {
 		return array(
-			'chats'            => __( 'Chats', 'sd-on-chat' ),
-			'open_chat'        => __( 'Open chat', 'sd-on-chat' ),
-			'close'            => __( 'Close', 'sd-on-chat' ),
-			'back'             => __( 'Back', 'sd-on-chat' ),
-			'search'           => __( 'Search chats and people…', 'sd-on-chat' ),
-			'people'           => __( 'People', 'sd-on-chat' ),
-			'no_chats'         => __( 'No chats yet. Find someone to start a conversation.', 'sd-on-chat' ),
-			'nothing_found'    => __( 'Nothing found', 'sd-on-chat' ),
-			'new_group'        => __( 'New group', 'sd-on-chat' ),
-			'group_name'       => __( 'Group name', 'sd-on-chat' ),
-			'group_avatar'     => __( 'Group picture', 'sd-on-chat' ),
-			'add_members'      => __( 'Add members', 'sd-on-chat' ),
-			'create'           => __( 'Create', 'sd-on-chat' ),
-			'save'             => __( 'Save', 'sd-on-chat' ),
-			'cancel'           => __( 'Cancel', 'sd-on-chat' ),
-			'members'          => __( 'Members', 'sd-on-chat' ),
+			'chats'               => __( 'Chats', 'sd-on-chat' ),
+			'open_chat'           => __( 'Open chat', 'sd-on-chat' ),
+			'close'               => __( 'Close', 'sd-on-chat' ),
+			'back'                => __( 'Back', 'sd-on-chat' ),
+			'search'              => __( 'Search chats and people…', 'sd-on-chat' ),
+			'people'              => __( 'People', 'sd-on-chat' ),
+			'no_chats'            => __( 'No chats yet. Find someone to start a conversation.', 'sd-on-chat' ),
+			'nothing_found'       => __( 'Nothing found', 'sd-on-chat' ),
+			'new_group'           => __( 'New group', 'sd-on-chat' ),
+			'group_name'          => __( 'Group name', 'sd-on-chat' ),
+			'group_avatar'        => __( 'Group picture', 'sd-on-chat' ),
+			'add_members'         => __( 'Add members', 'sd-on-chat' ),
+			'create'              => __( 'Create', 'sd-on-chat' ),
+			'save'                => __( 'Save', 'sd-on-chat' ),
+			'cancel'              => __( 'Cancel', 'sd-on-chat' ),
+			'members'             => __( 'Members', 'sd-on-chat' ),
 			/* translators: %d: number of members. */
-			'members_n'        => __( '%d members', 'sd-on-chat' ),
-			'admin'            => __( 'admin', 'sd-on-chat' ),
-			'online'           => __( 'online', 'sd-on-chat' ),
-			'offline'          => __( 'offline', 'sd-on-chat' ),
-			'typing'           => __( 'typing…', 'sd-on-chat' ),
+			'members_n'           => __( '%d members', 'sd-on-chat' ),
+			'admin'               => __( 'admin', 'sd-on-chat' ),
+			'online'              => __( 'online', 'sd-on-chat' ),
+			'offline'             => __( 'offline', 'sd-on-chat' ),
+			'typing'              => __( 'typing…', 'sd-on-chat' ),
 			/* translators: %s: names. */
-			'typing_names'     => __( '%s is typing…', 'sd-on-chat' ),
-			'chat_info'        => __( 'Chat info', 'sd-on-chat' ),
-			'rename'           => __( 'Rename', 'sd-on-chat' ),
-			'remove'           => __( 'Remove', 'sd-on-chat' ),
-			'leave'            => __( 'Leave chat', 'sd-on-chat' ),
-			'delete_chat'      => __( 'Delete chat', 'sd-on-chat' ),
-			'confirm_leave'    => __( 'Leave this chat?', 'sd-on-chat' ),
+			'typing_names'        => __( '%s is typing…', 'sd-on-chat' ),
+			'chat_info'           => __( 'Chat info', 'sd-on-chat' ),
+			'rename'              => __( 'Rename', 'sd-on-chat' ),
+			'remove'              => __( 'Remove', 'sd-on-chat' ),
+			'leave'               => __( 'Leave chat', 'sd-on-chat' ),
+			'delete_chat'         => __( 'Delete chat', 'sd-on-chat' ),
+			'confirm_leave'       => __( 'Leave this chat?', 'sd-on-chat' ),
 			'confirm_delete_chat' => __( 'Delete this chat for everyone?', 'sd-on-chat' ),
-			'global_hint'      => __( 'The general chat of all site members. You cannot leave it.', 'sd-on-chat' ),
-			'write'            => __( 'Write a message…', 'sd-on-chat' ),
-			'send'             => __( 'Send', 'sd-on-chat' ),
-			'attach'           => __( 'Attach file', 'sd-on-chat' ),
-			'emoji'            => __( 'Emoji', 'sd-on-chat' ),
-			'stickers'         => __( 'Stickers', 'sd-on-chat' ),
-			'bold'             => __( 'Bold', 'sd-on-chat' ),
-			'italic'           => __( 'Italic', 'sd-on-chat' ),
-			'underline'        => __( 'Underline', 'sd-on-chat' ),
-			'load_more'        => __( 'Loading history…', 'sd-on-chat' ),
-			'start'            => __( 'This is the beginning of the conversation.', 'sd-on-chat' ),
-			'today'            => __( 'Today', 'sd-on-chat' ),
-			'yesterday'        => __( 'Yesterday', 'sd-on-chat' ),
-			'edited'           => __( 'edited', 'sd-on-chat' ),
-			'deleted'          => __( 'Message deleted', 'sd-on-chat' ),
-			'sent'             => __( 'Sent', 'sd-on-chat' ),
-			'read'             => __( 'Read', 'sd-on-chat' ),
-			'edit'             => __( 'Edit', 'sd-on-chat' ),
-			'editing'          => __( 'Editing message', 'sd-on-chat' ),
-			'delete'           => __( 'Delete', 'sd-on-chat' ),
-			'confirm_delete'   => __( 'Delete this message?', 'sd-on-chat' ),
-			'copy'             => __( 'Copy text', 'sd-on-chat' ),
-			'report'           => __( 'Report', 'sd-on-chat' ),
-			'report_reason'    => __( 'What is wrong with this message?', 'sd-on-chat' ),
-			'report_sent'      => __( 'Thank you! Moderators will review the report.', 'sd-on-chat' ),
-			'reasons'          => array( __( 'Spam', 'sd-on-chat' ), __( 'Insults', 'sd-on-chat' ), __( 'Inappropriate content', 'sd-on-chat' ), __( 'Fraud', 'sd-on-chat' ) ),
-			'other_reason'     => __( 'Other reason…', 'sd-on-chat' ),
-			'mute'             => __( 'Block in chat', 'sd-on-chat' ),
-			'mute_10'          => __( '10 minutes', 'sd-on-chat' ),
-			'mute_60'          => __( '60 minutes', 'sd-on-chat' ),
-			'mute_forever'     => __( 'Forever', 'sd-on-chat' ),
-			'mute_reason'      => __( 'Reason (optional)', 'sd-on-chat' ),
-			'muted_done'       => __( 'The user is blocked in the chat.', 'sd-on-chat' ),
-			'unmute'           => __( 'Unblock', 'sd-on-chat' ),
+			'global_hint'         => __( 'The general chat of all site members. You cannot leave it.', 'sd-on-chat' ),
+			'write'               => __( 'Write a message…', 'sd-on-chat' ),
+			'send'                => __( 'Send', 'sd-on-chat' ),
+			'attach'              => __( 'Attach file', 'sd-on-chat' ),
+			'emoji'               => __( 'Emoji', 'sd-on-chat' ),
+			'stickers'            => __( 'Stickers', 'sd-on-chat' ),
+			'bold'                => __( 'Bold', 'sd-on-chat' ),
+			'italic'              => __( 'Italic', 'sd-on-chat' ),
+			'underline'           => __( 'Underline', 'sd-on-chat' ),
+			'load_more'           => __( 'Loading history…', 'sd-on-chat' ),
+			'start'               => __( 'This is the beginning of the conversation.', 'sd-on-chat' ),
+			'today'               => __( 'Today', 'sd-on-chat' ),
+			'yesterday'           => __( 'Yesterday', 'sd-on-chat' ),
+			'edited'              => __( 'edited', 'sd-on-chat' ),
+			'deleted'             => __( 'Message deleted', 'sd-on-chat' ),
+			'sent'                => __( 'Sent', 'sd-on-chat' ),
+			'read'                => __( 'Read', 'sd-on-chat' ),
+			'edit'                => __( 'Edit', 'sd-on-chat' ),
+			'editing'             => __( 'Editing message', 'sd-on-chat' ),
+			'delete'              => __( 'Delete', 'sd-on-chat' ),
+			'confirm_delete'      => __( 'Delete this message?', 'sd-on-chat' ),
+			'copy'                => __( 'Copy text', 'sd-on-chat' ),
+			'report'              => __( 'Report', 'sd-on-chat' ),
+			'report_reason'       => __( 'What is wrong with this message?', 'sd-on-chat' ),
+			'report_sent'         => __( 'Thank you! Moderators will review the report.', 'sd-on-chat' ),
+			'reasons'             => array( __( 'Spam', 'sd-on-chat' ), __( 'Insults', 'sd-on-chat' ), __( 'Inappropriate content', 'sd-on-chat' ), __( 'Fraud', 'sd-on-chat' ) ),
+			'other_reason'        => __( 'Other reason…', 'sd-on-chat' ),
+			'mute'                => __( 'Block in chat', 'sd-on-chat' ),
+			'mute_10'             => __( '10 minutes', 'sd-on-chat' ),
+			'mute_60'             => __( '60 minutes', 'sd-on-chat' ),
+			'mute_forever'        => __( 'Forever', 'sd-on-chat' ),
+			'mute_reason'         => __( 'Reason (optional)', 'sd-on-chat' ),
+			'muted_done'          => __( 'The user is blocked in the chat.', 'sd-on-chat' ),
+			'unmute'              => __( 'Unblock', 'sd-on-chat' ),
 			/* translators: %s: time left. */
-			'banned_left'      => __( 'You are blocked in the chat. Time left: %s', 'sd-on-chat' ),
-			'banned_forever'   => __( 'You are blocked in the chat permanently.', 'sd-on-chat' ),
-			'block_user'       => __( 'Block user', 'sd-on-chat' ),
-			'unblock_user'     => __( 'Unblock user', 'sd-on-chat' ),
-			'confirm_block'    => __( 'Block this user? Your direct chat will be hidden and you will not get notifications from them.', 'sd-on-chat' ),
-			'blocked_users'    => __( 'Blocked users', 'sd-on-chat' ),
-			'no_blocked'       => __( 'Nobody is blocked.', 'sd-on-chat' ),
-			'hidden_message'   => __( 'Message from a blocked user', 'sd-on-chat' ),
-			'write_direct'     => __( 'Write a message', 'sd-on-chat' ),
-			'settings'         => __( 'Settings', 'sd-on-chat' ),
-			'theme'            => __( 'Theme', 'sd-on-chat' ),
-			'sound'            => __( 'Sound for new messages', 'sd-on-chat' ),
-			'animations'       => __( 'Theme animations', 'sd-on-chat' ),
-			'browser_notify'   => __( 'Browser notifications', 'sd-on-chat' ),
-			'email_notify'     => __( 'E-mail when I am offline', 'sd-on-chat' ),
-			'themes'           => array(
+			'banned_left'         => __( 'You are blocked in the chat. Time left: %s', 'sd-on-chat' ),
+			'banned_forever'      => __( 'You are blocked in the chat permanently.', 'sd-on-chat' ),
+			'block_user'          => __( 'Block user', 'sd-on-chat' ),
+			'unblock_user'        => __( 'Unblock user', 'sd-on-chat' ),
+			'confirm_block'       => __( 'Block this user? Your direct chat will be hidden and you will not get notifications from them.', 'sd-on-chat' ),
+			'blocked_users'       => __( 'Blocked users', 'sd-on-chat' ),
+			'no_blocked'          => __( 'Nobody is blocked.', 'sd-on-chat' ),
+			'hidden_message'      => __( 'Message from a blocked user', 'sd-on-chat' ),
+			'write_direct'        => __( 'Write a message', 'sd-on-chat' ),
+			'settings'            => __( 'Settings', 'sd-on-chat' ),
+			'theme'               => __( 'Theme', 'sd-on-chat' ),
+			'sound'               => __( 'Sound for new messages', 'sd-on-chat' ),
+			'animations'          => __( 'Theme animations', 'sd-on-chat' ),
+			'browser_notify'      => __( 'Browser notifications', 'sd-on-chat' ),
+			'email_notify'        => __( 'E-mail when I am offline', 'sd-on-chat' ),
+			'themes'              => array(
 				'light'     => __( 'Light', 'sd-on-chat' ),
 				'dark'      => __( 'Dark', 'sd-on-chat' ),
 				'ocean'     => __( 'Ocean', 'sd-on-chat' ),
@@ -199,8 +219,8 @@ class WPSiteChat_Frontend {
 				'space'     => __( 'Space', 'sd-on-chat' ),
 				'fireflies' => __( 'Fireflies', 'sd-on-chat' ),
 			),
-			'emoji_search'     => __( 'Search emoji', 'sd-on-chat' ),
-			'emoji_groups'     => array(
+			'emoji_search'        => __( 'Search emoji', 'sd-on-chat' ),
+			'emoji_groups'        => array(
 				'recent'     => __( 'Frequently used', 'sd-on-chat' ),
 				'smileys'    => __( 'Smileys', 'sd-on-chat' ),
 				'people'     => __( 'People', 'sd-on-chat' ),
@@ -212,25 +232,30 @@ class WPSiteChat_Frontend {
 				'symbols'    => __( 'Symbols', 'sd-on-chat' ),
 				'flags'      => __( 'Flags', 'sd-on-chat' ),
 			),
-			'sticker'          => __( 'Sticker', 'sd-on-chat' ),
-			'file'             => __( 'File', 'sd-on-chat' ),
-			'uploading'        => __( 'Uploading…', 'sd-on-chat' ),
+			'sticker'             => __( 'Sticker', 'sd-on-chat' ),
+			'file'                => __( 'File', 'sd-on-chat' ),
+			'uploading'           => __( 'Uploading…', 'sd-on-chat' ),
 			/* translators: %s: size in MB. */
-			'file_too_big'     => __( 'The file is too large (maximum %s MB).', 'sd-on-chat' ),
-			'file_type'        => __( 'This file type is not allowed.', 'sd-on-chat' ),
-			'error'            => __( 'Something went wrong. Please try again.', 'sd-on-chat' ),
-			'offline_error'    => __( 'No connection. Retrying…', 'sd-on-chat' ),
+			'file_too_big'        => __( 'The file is too large (maximum %s MB).', 'sd-on-chat' ),
+			'file_type'           => __( 'This file type is not allowed.', 'sd-on-chat' ),
+			'error'               => __( 'Something went wrong. Please try again.', 'sd-on-chat' ),
+			'offline_error'       => __( 'No connection. Retrying…', 'sd-on-chat' ),
 			/* translators: %d: maximum length. */
-			'too_long'         => __( 'The message is too long (maximum %d characters).', 'sd-on-chat' ),
-			'new_message'      => __( 'New message', 'sd-on-chat' ),
-			'you'              => __( 'You', 'sd-on-chat' ),
-			'ev_created'       => __( '%1$s created the group «%3$s»', 'sd-on-chat' ),
-			'ev_added'         => __( '%1$s added %2$s', 'sd-on-chat' ),
-			'ev_removed'       => __( '%1$s removed %2$s', 'sd-on-chat' ),
-			'ev_left'          => __( '%1$s left the chat', 'sd-on-chat' ),
-			'ev_renamed'       => __( '%1$s renamed the chat to «%3$s»', 'sd-on-chat' ),
-			'moderator'        => __( 'moderator', 'sd-on-chat' ),
-			'unread'           => __( 'New messages', 'sd-on-chat' ),
+			'too_long'            => __( 'The message is too long (maximum %d characters).', 'sd-on-chat' ),
+			'new_message'         => __( 'New message', 'sd-on-chat' ),
+			'you'                 => __( 'You', 'sd-on-chat' ),
+			/* translators: %1$s: actor name, %2$s: target user name, %3$s: chat title. */
+			'ev_created'          => __( '%1$s created the group «%3$s»', 'sd-on-chat' ),
+			/* translators: %1$s: actor name, %2$s: target user name, %3$s: chat title. */
+			'ev_added'            => __( '%1$s added %2$s', 'sd-on-chat' ),
+			/* translators: %1$s: actor name, %2$s: target user name, %3$s: chat title. */
+			'ev_removed'          => __( '%1$s removed %2$s', 'sd-on-chat' ),
+			/* translators: %1$s: actor name, %2$s: target user name, %3$s: chat title. */
+			'ev_left'             => __( '%1$s left the chat', 'sd-on-chat' ),
+			/* translators: %1$s: actor name, %2$s: target user name, %3$s: chat title. */
+			'ev_renamed'          => __( '%1$s renamed the chat to «%3$s»', 'sd-on-chat' ),
+			'moderator'           => __( 'moderator', 'sd-on-chat' ),
+			'unread'              => __( 'New messages', 'sd-on-chat' ),
 		);
 	}
 
@@ -267,6 +292,7 @@ class WPSiteChat_Frontend {
 		self::$inline = true;
 		$height       = max( 300, min( 2000, absint( $atts['height'] ) ) );
 		if ( ! is_user_logged_in() || ! WPSiteChat_Access::can_chat() ) {
+			self::register();
 			wp_enqueue_style( 'wpsitechat' );
 			return self::guest_screen( $height, is_user_logged_in() );
 		}

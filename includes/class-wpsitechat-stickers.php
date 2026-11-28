@@ -26,10 +26,10 @@ class WPSiteChat_Stickers {
 	 */
 	public static function titles() {
 		return array(
-			'kolobki' => __( 'Kolobki', 'sd-on-chat' ),
-			'cats'    => __( 'Cats', 'sd-on-chat' ),
-			'hearts'  => __( 'Hearts & symbols', 'sd-on-chat' ),
-			'party'   => __( 'Party & weather', 'sd-on-chat' ),
+			'kolobki'  => __( 'Kolobki', 'sd-on-chat' ),
+			'cats'     => __( 'Cats', 'sd-on-chat' ),
+			'hearts'   => __( 'Hearts & symbols', 'sd-on-chat' ),
+			'party'    => __( 'Party & weather', 'sd-on-chat' ),
 			'gestures' => __( 'Reactions', 'sd-on-chat' ),
 		);
 	}

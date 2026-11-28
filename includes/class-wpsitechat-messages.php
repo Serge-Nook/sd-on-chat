@@ -141,8 +141,8 @@ class WPSiteChat_Messages {
 			return $text;
 		}
 		foreach ( WPSiteChat_Settings::stopwords() as $word ) {
-			$prefix  = '*' === substr( $word, -1 );
-			$word    = rtrim( $word, '*' );
+			$prefix = '*' === substr( $word, -1 );
+			$word   = rtrim( $word, '*' );
 			if ( '' === $word ) {
 				continue;
 			}
@@ -400,8 +400,8 @@ class WPSiteChat_Messages {
 			'deleted'         => $deleted,
 		);
 		if ( 'system' === $row->type ) {
-			$data        = json_decode( $row->body, true );
-			$out['body'] = '';
+			$data         = json_decode( $row->body, true );
+			$out['body']  = '';
 			$out['event'] = is_array( $data ) ? $data : array();
 			if ( ! empty( $data['target'] ) ) {
 				$out['event']['target_name'] = WPSiteChat_Access::user_card( (int) $data['target'] )['name'];

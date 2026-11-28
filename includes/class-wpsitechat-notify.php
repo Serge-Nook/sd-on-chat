@@ -66,7 +66,7 @@ class WPSiteChat_Notify {
 				$global
 			)
 		);
-		$users = array();
+		$users  = array();
 		foreach ( $rows as $row ) {
 			$users[ (int) $row->user_id ][] = $row;
 		}
@@ -106,9 +106,9 @@ class WPSiteChat_Notify {
 			if ( ! $summary ) {
 				continue;
 			}
-			$total  += (int) $row->cnt;
+			$total += (int) $row->cnt;
 			/* translators: 1: chat name, 2: number of messages. */
-			$line    = sprintf( __( '%1$s: %2$d new', 'sd-on-chat' ), $summary['title'], (int) $row->cnt );
+			$line = sprintf( __( '%1$s: %2$d new', 'sd-on-chat' ), $summary['title'], (int) $row->cnt );
 			if ( $summary['last'] && '' !== $summary['last']['text'] ) {
 				$line .= "\n    " . $summary['last']['sender_name'] . ': ' . $summary['last']['text'];
 			}

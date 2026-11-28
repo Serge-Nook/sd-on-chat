@@ -109,7 +109,7 @@ class WPSiteChat_Links {
 	 * @return array
 	 */
 	public static function fetch( $url ) {
-		$empty = array(
+		$empty    = array(
 			'title'       => '',
 			'description' => '',
 			'image'       => '',

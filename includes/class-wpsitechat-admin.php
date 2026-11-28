@@ -119,7 +119,16 @@ class WPSiteChat_Admin {
 			'lock_theme'               => array( 'look', 'bool', __( 'Fixed theme (users cannot change it)', 'sd-on-chat' ) ),
 			'disable_animations'       => array( 'look', 'bool', __( 'Disable theme animations for everyone', 'sd-on-chat' ) ),
 			'format_buttons'           => array( 'look', 'bool', __( 'Show B / I / U buttons', 'sd-on-chat' ), __( 'Markdown syntax works either way.', 'sd-on-chat' ) ),
-			'widget_position'          => array( 'look', 'select', __( 'Widget position', 'sd-on-chat' ), '', array( 'right' => __( 'Bottom right', 'sd-on-chat' ), 'left' => __( 'Bottom left', 'sd-on-chat' ) ) ),
+			'widget_position'          => array(
+				'look',
+				'select',
+				__( 'Widget position', 'sd-on-chat' ),
+				'',
+				array(
+					'right' => __( 'Bottom right', 'sd-on-chat' ),
+					'left'  => __( 'Bottom left', 'sd-on-chat' ),
+				),
+			),
 			'widget_color'             => array( 'look', 'color', __( 'Widget button color', 'sd-on-chat' ) ),
 			'stickers_enabled'         => array( 'stickers', 'bool', __( 'Animated stickers', 'sd-on-chat' ) ),
 			'disabled_collections'     => array( 'stickers', 'multi', __( 'Disabled collections', 'sd-on-chat' ), '', $cols ),
@@ -335,12 +344,34 @@ class WPSiteChat_Admin {
 			foreach ( $rows as $r ) {
 				echo '<tr><td>' . esc_html( $fmt( $r['created_at'] ) ) . '</td><td>' . esc_html( $r['sender']['name'] ) . '</td><td>' . ( $r['deleted'] ? '<em>' . esc_html__( 'Message deleted', 'sd-on-chat' ) . '</em>' : esc_html( WPSiteChat_Messages::cut( $r['body'], 300 ) ) ) . '</td><td>' . esc_html( $r['reason'] ) . '</td><td>' . esc_html( $r['reporter']['name'] ) . '</td><td>';
 				if ( 'open' === $r['status'] ) {
-					self::action_form( 'resolve', array( 'report' => $r['id'], 'delete_message' => 1 ), __( 'Delete message', 'sd-on-chat' ), 'button-primary' );
+					self::action_form(
+						'resolve',
+						array(
+							'report'         => $r['id'],
+							'delete_message' => 1,
+						),
+						__( 'Delete message', 'sd-on-chat' ),
+						'button-primary'
+					);
 					self::action_form( 'dismiss', array( 'report' => $r['id'] ), __( 'Dismiss', 'sd-on-chat' ) );
 					if ( $r['sender']['id'] ) {
-						foreach ( array( '10min' => __( '10 minutes', 'sd-on-chat' ), '60min' => __( '60 minutes', 'sd-on-chat' ), 'forever' => __( 'Forever', 'sd-on-chat' ) ) as $d => $label ) {
+						foreach ( array(
+							'10min'   => __( '10 minutes', 'sd-on-chat' ),
+							'60min'   => __( '60 minutes', 'sd-on-chat' ),
+							'forever' => __( 'Forever', 'sd-on-chat' ),
+						) as $d => $label ) {
 							/* translators: %s: duration. */
-							self::action_form( 'ban', array( 'user' => $r['sender']['id'], 'duration' => $d, 'reason' => $r['reason'], 'report' => $r['id'] ), sprintf( __( 'Block: %s', 'sd-on-chat' ), $label ) );
+							self::action_form(
+								'ban',
+								array(
+									'user'     => $r['sender']['id'],
+									'duration' => $d,
+									'reason'   => $r['reason'],
+									'report'   => $r['id'],
+								),
+								/* translators: %s: user name. */
+								sprintf( __( 'Block: %s', 'sd-on-chat' ), $label )
+							);
 						}
 					}
 				} else {
@@ -392,16 +423,16 @@ class WPSiteChat_Admin {
 	 * @param string $action Action.
 	 * @param array  $fields Hidden fields.
 	 * @param string $label  Button label.
-	 * @param string $class  Button class.
+	 * @param string $css_class Button class.
 	 */
-	private static function action_form( $action, array $fields, $label, $class = '' ) {
+	private static function action_form( $action, array $fields, $label, $css_class = '' ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:2px">';
 		wp_nonce_field( 'wpsitechat_mod' );
 		echo '<input type="hidden" name="action" value="wpsitechat_mod"><input type="hidden" name="do" value="' . esc_attr( $action ) . '">';
 		foreach ( $fields as $k => $v ) {
 			echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 		}
-		echo '<button type="submit" class="button button-small ' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form>';
+		echo '<button type="submit" class="button button-small ' . esc_attr( $css_class ) . '">' . esc_html( $label ) . '</button></form>';
 	}
 
 	/**
@@ -473,7 +504,15 @@ class WPSiteChat_Admin {
 			$label = $c->title;
 			if ( 'direct' === $c->type ) {
 				$ids   = array_map( 'intval', explode( ':', (string) $c->direct_key ) );
-				$label = implode( ' ↔ ', array_map( static function ( $id ) { return WPSiteChat_Access::user_card( $id )['name']; }, $ids ) ); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie,Generic.WhiteSpace.ScopeIndent
+				$label = implode(
+					' ↔ ',
+					array_map(
+						static function ( $id ) {
+							return WPSiteChat_Access::user_card( $id )['name'];
+						},
+						$ids
+					)
+				); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie,Generic.WhiteSpace.ScopeIndent
 			}
 			echo '<option value="' . (int) $c->id . '">' . esc_html( '#' . $c->id . ' ' . $label ) . '</option>';
 		}
@@ -491,14 +530,14 @@ class WPSiteChat_Admin {
 			wp_die( esc_html__( 'Access denied.', 'sd-on-chat' ), 403 );
 		}
 		check_admin_referer( 'wpsitechat_export' );
-		$cid   = isset( $_POST['conversation'] ) ? absint( $_POST['conversation'] ) : 0;
-		$from  = isset( $_POST['from'] ) ? sanitize_text_field( wp_unslash( $_POST['from'] ) ) : '';
-		$to    = isset( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
-		$from  = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) ? $from . ' 00:00:00' : '1970-01-01 00:00:00';
-		$to    = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ? $to . ' 23:59:59' : '9999-12-31 23:59:59';
-		$m     = WPSiteChat_DB::table( 'messages' );
-		$c     = WPSiteChat_DB::table( 'conversations' );
-		$out   = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming output.
+		$cid  = isset( $_POST['conversation'] ) ? absint( $_POST['conversation'] ) : 0;
+		$from = isset( $_POST['from'] ) ? sanitize_text_field( wp_unslash( $_POST['from'] ) ) : '';
+		$to   = isset( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
+		$from = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) ? $from . ' 00:00:00' : '1970-01-01 00:00:00';
+		$to   = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ? $to . ' 23:59:59' : '9999-12-31 23:59:59';
+		$m    = WPSiteChat_DB::table( 'messages' );
+		$c    = WPSiteChat_DB::table( 'conversations' );
+		$out  = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming output.
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="sd-on-chat-' . gmdate( 'Y-m-d' ) . '.csv"' );
@@ -518,7 +557,7 @@ class WPSiteChat_Admin {
 				$text = 'system' === $r->type ? $r->body : ( $r->deleted_at ? '' : $r->body );
 				fputcsv( $out, array( $r->id, $r->conversation_id, 'direct' === $r->ctype ? 'direct' : $r->title, $r->created_at, $r->sender_id, $user['name'], $r->type, self::csv_safe( $text ), $file ? $file->name : ( '' !== $r->sticker ? $r->sticker : '' ), $r->edited_at ? 1 : 0, $r->deleted_at ? 1 : 0 ) );
 			}
-		} while ( count( $rows ) === 1000 );
+		} while ( count( $rows ) === 1000 ); // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
 	}

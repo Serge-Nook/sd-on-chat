@@ -186,8 +186,8 @@ class WPSiteChat_Install {
 	 */
 	public static function add_roles() {
 		$caps = array(
-			'read'                 => true,
-			'wpsitechat_moderate'  => true,
+			'read'                => true,
+			'wpsitechat_moderate' => true,
 		);
 		if ( ! get_role( 'wpsitechat_moderator' ) ) {
 			add_role( 'wpsitechat_moderator', 'Chat moderator', $caps );

@@ -74,14 +74,14 @@ class WPSiteChat_Chats {
 	 * Adds every user with chat access to the global chat and removes users without access.
 	 */
 	public static function sync_global_members() {
-		$cid = self::ensure_global();
+		$cid   = self::ensure_global();
 		$paged = 1;
 		do {
 			$ids = get_users(
 				array(
-					'fields' => 'ID',
-					'number' => 500,
-					'paged'  => $paged,
+					'fields'  => 'ID',
+					'number'  => 500,
+					'paged'   => $paged,
 					'orderby' => 'ID',
 				)
 			);
@@ -89,7 +89,7 @@ class WPSiteChat_Chats {
 				self::sync_global_user( (int) $uid, $cid );
 			}
 			++$paged;
-		} while ( count( $ids ) === 500 );
+		} while ( count( $ids ) === 500 ); // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found
 	}
 
 	/**
@@ -408,7 +408,9 @@ class WPSiteChat_Chats {
 		$blocked = WPSiteChat_Moderation::blocked_ids( $user_id );
 		$rows    = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- integer list / prepared fragment.
 				'SELECT m.conversation_id AS cid, COUNT(*) AS cnt FROM %i p INNER JOIN %i m ON m.conversation_id = p.conversation_id AND m.id > p.last_read_id WHERE p.user_id = %d AND m.sender_id <> %d AND m.deleted_at IS NULL AND m.type <> %s AND m.sender_id NOT IN (' . WPSiteChat_DB::ids( $blocked ) . ') GROUP BY m.conversation_id', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer list.
+				// phpcs:enable
 				WPSiteChat_DB::table( 'participants' ),
 				WPSiteChat_DB::table( 'messages' ),
 				$user_id,
@@ -416,7 +418,7 @@ class WPSiteChat_Chats {
 				'system'
 			)
 		);
-		$map     = array();
+		$map = array();
 		foreach ( $rows as $row ) {
 			$map[ (int) $row->cid ] = (int) $row->cnt;
 		}
@@ -481,7 +483,9 @@ class WPSiteChat_Chats {
 		}
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- integer list / prepared fragment.
 				'SELECT c.*, p.role AS my_role, p.last_read_id FROM %i c INNER JOIN %i p ON p.conversation_id = c.id AND p.user_id = %d WHERE 1=1' . $where . ' ORDER BY c.last_message_id DESC, c.id DESC LIMIT 300', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- prepared above.
+				// phpcs:enable
 				WPSiteChat_DB::table( 'conversations' ),
 				WPSiteChat_DB::table( 'participants' ),
 				$user_id
@@ -555,19 +559,19 @@ class WPSiteChat_Chats {
 			}
 		}
 		if ( $msg_ids ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer list.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer list.
 			foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE id IN (' . WPSiteChat_DB::ids( $msg_ids ) . ')', WPSiteChat_DB::table( 'messages' ) ) ) as $m ) {
 				$last[ (int) $m->conversation_id ] = $m;
 			}
 		}
 		if ( $direct ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer list.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer list.
 			foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT conversation_id, user_id FROM %i WHERE user_id <> %d AND conversation_id IN (' . WPSiteChat_DB::ids( $direct ) . ')', WPSiteChat_DB::table( 'participants' ), $user_id ) ) as $p ) {
 				$peers[ (int) $p->conversation_id ] = (int) $p->user_id;
 			}
 		}
 		if ( $groups ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer list.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer list.
 			foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT conversation_id, COUNT(*) AS cnt FROM %i WHERE conversation_id IN (' . WPSiteChat_DB::ids( $groups ) . ') GROUP BY conversation_id', WPSiteChat_DB::table( 'participants' ) ) ) as $p ) {
 				$counts[ (int) $p->conversation_id ] = (int) $p->cnt;
 			}
@@ -582,7 +586,7 @@ class WPSiteChat_Chats {
 				'id'           => $cid,
 				'type'         => $row->type,
 				'title'        => $row->title,
-				'avatar'       => $row->avatar_file ? WPSiteChat_Files::url( (int) $row->avatar_file ) : null,
+				'avatar'       => $row->avatar_file ? WPSiteChat_Files::url( (int) $row->avatar_file ) : WPSITECHAT_URL . 'assets/img/group.svg',
 				'pinned'       => 'global' === $row->type,
 				'role'         => $row->my_role,
 				'owner'        => (int) $row->created_by,
@@ -597,9 +601,9 @@ class WPSiteChat_Chats {
 				$item['avatar'] = WPSITECHAT_URL . 'assets/img/sdon.svg';
 			}
 			if ( 'direct' === $row->type ) {
-				$peer          = isset( $peers[ $cid ] ) ? $peers[ $cid ] : 0;
-				$item['peer']  = WPSiteChat_Access::user_card( $peer );
-				$item['title'] = $item['peer']['name'];
+				$peer           = isset( $peers[ $cid ] ) ? $peers[ $cid ] : 0;
+				$item['peer']   = WPSiteChat_Access::user_card( $peer );
+				$item['title']  = $item['peer']['name'];
 				$item['avatar'] = $item['peer']['avatar'];
 			}
 			$out[] = $item;

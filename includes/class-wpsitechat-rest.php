@@ -23,29 +23,29 @@ class WPSiteChat_REST {
 		$id   = '(?P<id>\d+)';
 
 		$routes = array(
-			'/poll'                                  => array( array( 'GET', 'poll', $chat ) ),
-			'/me'                                    => array( array( 'GET', 'me', $chat ), array( 'POST', 'save_me', $chat ) ),
-			'/conversations'                         => array( array( 'GET', 'conversations', $chat ), array( 'POST', 'create_conversation', $chat ) ),
-			"/conversations/$id"                     => array( array( 'GET', 'conversation', $chat ), array( 'POST,PUT,PATCH', 'update_conversation', $chat ), array( 'DELETE', 'delete_conversation', $chat ) ),
-			"/conversations/$id/participants"        => array( array( 'GET', 'participants', $chat ), array( 'POST', 'add_participants', $chat ) ),
+			'/poll'                           => array( array( 'GET', 'poll', $chat ) ),
+			'/me'                             => array( array( 'GET', 'me', $chat ), array( 'POST', 'save_me', $chat ) ),
+			'/conversations'                  => array( array( 'GET', 'conversations', $chat ), array( 'POST', 'create_conversation', $chat ) ),
+			"/conversations/$id"              => array( array( 'GET', 'conversation', $chat ), array( 'POST,PUT,PATCH', 'update_conversation', $chat ), array( 'DELETE', 'delete_conversation', $chat ) ),
+			"/conversations/$id/participants" => array( array( 'GET', 'participants', $chat ), array( 'POST', 'add_participants', $chat ) ),
 			"/conversations/$id/participants/(?P<user_id>\d+)" => array( array( 'DELETE', 'remove_participant', $chat ) ),
-			"/conversations/$id/messages"            => array( array( 'GET', 'messages', $chat ) ),
-			"/conversations/$id/read"                => array( array( 'POST', 'read', $chat ) ),
-			"/conversations/$id/typing"              => array( array( 'POST', 'typing', $chat ) ),
-			'/messages'                              => array( array( 'POST', 'send', $chat ) ),
-			"/messages/$id"                          => array( array( 'POST,PUT,PATCH', 'edit', $chat ), array( 'DELETE', 'delete_message', $chat ) ),
-			"/messages/$id/report"                   => array( array( 'POST', 'report', $chat ) ),
-			'/files'                                 => array( array( 'POST', 'upload', $chat ) ),
-			'/users'                                 => array( array( 'GET', 'users', $chat ) ),
-			'/blocks'                                => array( array( 'GET', 'blocks', $chat ), array( 'POST', 'block', $chat ) ),
-			'/blocks/(?P<user_id>\d+)'               => array( array( 'DELETE', 'unblock', $chat ) ),
-			'/stickers'                              => array( array( 'GET', 'stickers', $chat ) ),
-			'/link-preview'                          => array( array( 'GET', 'link_preview', $chat ) ),
-			'/bans'                                  => array( array( 'GET', 'bans', $mod ), array( 'POST', 'create_ban', $mod ) ),
-			'/bans/(?P<user_id>\d+)'                 => array( array( 'DELETE', 'delete_ban', $mod ) ),
-			'/reports'                               => array( array( 'GET', 'reports', $mod ) ),
-			"/reports/$id"                           => array( array( 'POST', 'resolve_report', $mod ) ),
-			'/modlog'                                => array( array( 'GET', 'modlog', $mod ) ),
+			"/conversations/$id/messages"     => array( array( 'GET', 'messages', $chat ) ),
+			"/conversations/$id/read"         => array( array( 'POST', 'read', $chat ) ),
+			"/conversations/$id/typing"       => array( array( 'POST', 'typing', $chat ) ),
+			'/messages'                       => array( array( 'POST', 'send', $chat ) ),
+			"/messages/$id"                   => array( array( 'POST,PUT,PATCH', 'edit', $chat ), array( 'DELETE', 'delete_message', $chat ) ),
+			"/messages/$id/report"            => array( array( 'POST', 'report', $chat ) ),
+			'/files'                          => array( array( 'POST', 'upload', $chat ) ),
+			'/users'                          => array( array( 'GET', 'users', $chat ) ),
+			'/blocks'                         => array( array( 'GET', 'blocks', $chat ), array( 'POST', 'block', $chat ) ),
+			'/blocks/(?P<user_id>\d+)'        => array( array( 'DELETE', 'unblock', $chat ) ),
+			'/stickers'                       => array( array( 'GET', 'stickers', $chat ) ),
+			'/link-preview'                   => array( array( 'GET', 'link_preview', $chat ) ),
+			'/bans'                           => array( array( 'GET', 'bans', $mod ), array( 'POST', 'create_ban', $mod ) ),
+			'/bans/(?P<user_id>\d+)'          => array( array( 'DELETE', 'delete_ban', $mod ) ),
+			'/reports'                        => array( array( 'GET', 'reports', $mod ) ),
+			"/reports/$id"                    => array( array( 'POST', 'resolve_report', $mod ) ),
+			'/modlog'                         => array( array( 'GET', 'modlog', $mod ) ),
 		);
 
 		foreach ( $routes as $route => $handlers ) {
@@ -233,12 +233,12 @@ class WPSiteChat_REST {
 			if ( ! $cid || ! WPSiteChat_Chats::is_participant( $cid, $uid ) ) {
 				continue;
 			}
-			$after = isset( $parts[1] ) ? $parts[1] : 0;
-			$upto  = isset( $parts[2] ) ? $parts[2] : $after;
+			$after        = isset( $parts[1] ) ? $parts[1] : 0;
+			$upto         = isset( $parts[2] ) ? $parts[2] : $after;
 			$open[ $cid ] = array(
-				'messages' => WPSiteChat_Messages::format_many( WPSiteChat_Messages::newer( $cid, $after ) ),
-				'changed'  => $since && $upto ? WPSiteChat_Messages::format_many( WPSiteChat_Messages::changed( $cid, $upto, $since - 2 ) ) : array(),
-				'typing'   => WPSiteChat_Chats::typing( $cid, $uid ),
+				'messages'  => WPSiteChat_Messages::format_many( WPSiteChat_Messages::newer( $cid, $after ) ),
+				'changed'   => $since && $upto ? WPSiteChat_Messages::format_many( WPSiteChat_Messages::changed( $cid, $upto, $since - 2 ) ) : array(),
+				'typing'    => WPSiteChat_Chats::typing( $cid, $uid ),
 				'read_upto' => WPSiteChat_Chats::read_upto( $cid, $uid ),
 			);
 		}
@@ -303,7 +303,7 @@ class WPSiteChat_REST {
 	 */
 	private static function own_image( $file_id ) {
 		$file = WPSiteChat_Files::get( $file_id );
-		return $file && (int) $file->user_id === get_current_user_id() && in_array( $file->mime, WPSiteChat_Files::INLINE_MIMES, true );
+		return $file && get_current_user_id() === (int) $file->user_id && in_array( $file->mime, WPSiteChat_Files::INLINE_MIMES, true );
 	}
 
 	/**
@@ -317,8 +317,8 @@ class WPSiteChat_REST {
 		if ( is_wp_error( $conv ) ) {
 			return $conv;
 		}
-		$data            = WPSiteChat_Chats::summary( (int) $conv->id, get_current_user_id() );
-		$data['manage']  = self::manages( $conv );
+		$data                 = WPSiteChat_Chats::summary( (int) $conv->id, get_current_user_id() );
+		$data['manage']       = self::manages( $conv );
 		$data['members_list'] = 'global' === $conv->type ? array() : WPSiteChat_Chats::members( (int) $conv->id );
 		return rest_ensure_response( $data );
 	}
