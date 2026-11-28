@@ -1,0 +1,47 @@
+=== SD-ON Chat ===
+Tags: chat, messenger, private messages, group chat, community
+Requires at least: 6.3
+Tested up to: 6.9
+Requires PHP: 7.4
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Real-time chat for registered users: direct messages, group rooms and the global SD-ON chat, moderation, emoji, animated stickers, link previews and 10 themes.
+
+== Description ==
+
+* Corner widget on every page and the [wpsite_chat] shortcode for a full-size chat.
+* Direct chats, group rooms with admins, and the SD-ON general chat that every allowed user joins automatically.
+* Typing indicator, sent/read status, unread counters, history with infinite scroll.
+* Edit and delete messages, B / I / U and Markdown formatting, emoji picker with search and recent emoji, animated Lottie stickers.
+* Image and file attachments stored in a protected folder and served only to chat members.
+* Link previews (Open Graph) with caching and a blocked domain list.
+* Moderation: reports, 10 min / 60 min / permanent mutes, personal blocks, stop-words, moderation log, CSV export.
+* E-mail digests for offline users, browser notifications, sound.
+* 10 themes, 5 of them animated (Aurora, Neon, Matrix, Space, Fireflies); animations respect prefers-reduced-motion.
+* REST API wpsitechat/v1, polling (no WebSocket server required).
+* Russian, English and Chinese (Simplified).
+
+Author: Горшков Сергей Владимирович — https://nookbat.ru/
+
+== Installation ==
+
+1. Upload the zip in Plugins → Add New → Upload Plugin and activate it.
+2. Open SD-ON Chat → Settings. The widget appears for logged-in users right away.
+3. Optional: add [wpsite_chat] to a page. Attributes: theme="dark", height="600", chat="sdon" or a chat ID.
+
+== Frequently Asked Questions ==
+
+= Can guests use the chat? =
+
+No. Guests see an invitation with a login/registration button on pages with [wpsite_chat]. Text, button and URL are set in SD-ON Chat → Guest access.
+
+= Who can moderate? =
+
+Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
+
+== Changelog ==
+
+= 0.1.0 =
+* First release.

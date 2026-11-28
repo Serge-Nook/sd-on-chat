@@ -635,7 +635,7 @@
 			if ( ! self.popover.hidden && ! self.popover.contains( e.target ) && ! e.target.closest( '.wpsc-emoji-btn,.wpsc-sticker-open' ) ) {
 				self.popover.hidden = true;
 			}
-			if ( self.menu && ! self.menu.contains( e.target ) ) {
+			if ( self.menu && ! self.menu.contains( e.target ) && ! e.target.closest( '.wpsc-msg-more' ) ) {
 				self.closeMenu();
 			}
 		} );
