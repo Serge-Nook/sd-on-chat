@@ -60,6 +60,7 @@ class WPSiteChat_Settings {
 			'email_notifications'      => 1,
 			'email_delay'              => 15,
 			'email_global'             => 0,
+			'delete_on_uninstall'      => 0,
 			'sound_default'            => 1,
 			'guest_text'               => '',
 			'guest_button_text'        => '',

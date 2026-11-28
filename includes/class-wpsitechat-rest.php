@@ -196,7 +196,7 @@ class WPSiteChat_REST {
 			}
 			update_user_meta( $uid, 'wpsitechat_recent_emoji', array_values( array_unique( $recent ) ) );
 		}
-		return rest_ensure_response( WPSiteChat_Access::prefs( $uid ) );
+		return rest_ensure_response( self::me_data() );
 	}
 
 	/**

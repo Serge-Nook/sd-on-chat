@@ -109,6 +109,7 @@ class WPSiteChat_Admin {
 			'max_file_mb'              => array( 'messages', 'number', __( 'Maximum file size, MB', 'sd-on-chat' ), __( '0 — disable attachments limit (server limits still apply).', 'sd-on-chat' ) ),
 			'file_types'               => array( 'messages', 'text', __( 'Allowed file types', 'sd-on-chat' ), __( 'Comma-separated extensions. Executable types are always rejected.', 'sd-on-chat' ) ),
 			'history_days'             => array( 'messages', 'number', __( 'Delete history older than, days', 'sd-on-chat' ), __( '0 — keep forever. Runs daily.', 'sd-on-chat' ) ),
+			'delete_on_uninstall'      => array( 'general', 'bool', __( 'Delete all chat data when the plugin is uninstalled', 'sd-on-chat' ) ),
 			'stopwords_enabled'        => array( 'messages', 'bool', __( 'Censor stop-words', 'sd-on-chat' ) ),
 			'stopwords'                => array( 'messages', 'textarea', __( 'Stop-words', 'sd-on-chat' ), __( 'One per line. Add * at the end to match word beginnings.', 'sd-on-chat' ) ),
 			'link_previews'            => array( 'links', 'bool', __( 'Link previews', 'sd-on-chat' ) ),
