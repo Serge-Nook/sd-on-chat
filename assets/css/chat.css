@@ -226,13 +226,13 @@ html.wpsc-fs-open,html.wpsc-fs-open body{overflow:hidden}
 .wpsc-toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:90%;padding:8px 14px;border-radius:10px;background:#111827;color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
 /* Widget */
-.wpsc-mode-widget{position:fixed;bottom:var(--wpsc-offset-b,20px);right:var(--wpsc-offset-x,20px);z-index:99990}
-.wpsc-mode-widget.wpsc-pos-left{right:auto;left:var(--wpsc-offset-x,20px)}
+.wpsc-mode-widget{--wpsc-ox:min(var(--wpsc-offset-x,20px),calc(100vw - 72px));--wpsc-ob:min(var(--wpsc-offset-b,20px),calc(100vh - 72px));position:fixed;bottom:var(--wpsc-ob);right:var(--wpsc-ox);z-index:99990}
+.wpsc-mode-widget.wpsc-pos-left{right:auto;left:var(--wpsc-ox)}
 .wpsc-launcher{position:relative;display:flex;align-items:center;justify-content:center;width:60px!important;height:60px;border:0;border-radius:50%;background:var(--wpsc-launcher)!important;color:#fff!important;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s;padding:0}
 .wpsc-launcher:hover{transform:scale(1.06)}
 .wpsc-launcher .wpsc-badge{position:absolute;top:-2px;right:-2px;display:none;background:#dc2626;color:#fff;border:2px solid #fff}
 .wpsc-launcher .wpsc-badge.is-active{display:inline-block}
-.wpsc-mode-widget .wpsc-panel{position:absolute;bottom:76px;right:0;width:760px;max-width:calc(100vw - 40px);height:min(600px,calc(100vh - 100px - var(--wpsc-offset-b,20px)));box-shadow:var(--wpsc-shadow);opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);transform-origin:bottom right;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.wpsc-mode-widget .wpsc-panel{position:absolute;bottom:76px;right:0;width:760px;max-width:calc(100vw - var(--wpsc-ox) - 20px);height:min(600px,calc(100vh - 100px - var(--wpsc-ob)));box-shadow:var(--wpsc-shadow);opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);transform-origin:bottom right;transition:opacity .2s,transform .2s,visibility 0s .2s}
 .wpsc-mode-widget.wpsc-pos-left .wpsc-panel{right:auto;left:0;transform-origin:bottom left}
 .wpsc-mode-widget.is-open .wpsc-panel{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
 .wpsc-close{display:none}
