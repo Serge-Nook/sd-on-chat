@@ -1339,6 +1339,10 @@
 		if ( ! cid || Store.ban || ! this.validFile( file ) ) {
 			return;
 		}
+		if ( ! this.editing && ST.max_length > 0 && Array.from( this.input.value.trim() ).length > ST.max_length ) {
+			this.showToast( t( 'too_long', ST.max_length ) );
+			return;
+		}
 		var bar = el( 'span', { class: 'wpsc-progress' }, el( 'span' ) );
 		this.uploadBar.textContent = '';
 		this.uploadBar.appendChild( el( 'span', { class: 'wpsc-upload-name', text: t( 'uploading' ) + ' ' + file.name } ) );
