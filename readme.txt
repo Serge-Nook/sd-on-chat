@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,11 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.1.2 =
+* Reply quotes update after the original is edited or deleted.
+* Widget offsets are limited to the screen size; the panel fits next to the offset.
+* Message length is capped at 16000 characters even when the limit is 0; failed saves return an error.
 
 = 0.1.1 =
 * Reply to messages (quote, jump to the original).

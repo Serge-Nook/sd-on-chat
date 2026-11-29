@@ -231,7 +231,7 @@ class WPSiteChat_Messages {
 	 * @param string $type    text|file|sticker|system.
 	 * @param string $body    Body.
 	 * @param array  $extra   Extra columns.
-	 * @return int
+	 * @return int|WP_Error
 	 */
 	public static function insert( $cid, $user_id, $type, $body, array $extra = array() ) {
 		global $wpdb;
