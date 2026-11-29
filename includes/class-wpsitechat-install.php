@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Install {
 
-	const DB_VERSION = '2';
+	const DB_VERSION = '3';
 
 	/**
 	 * Activation hook.
@@ -106,6 +106,7 @@ class WPSiteChat_Install {
 			KEY conversation_id (conversation_id,id),
 			KEY conversation_updated (conversation_id,updated_at),
 			KEY sender_id (sender_id),
+			KEY reply_to (reply_to),
 			KEY created_at (created_at)
 		) $c;
 		CREATE TABLE {$t['files']} (

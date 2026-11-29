@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T16:14:06+00:00\n"
+"POT-Creation-Date: 2026-11-29T16:22:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sd-on-chat\n"
@@ -390,7 +390,7 @@ msgstr ""
 
 #: includes/class-wpsitechat-admin.php:347
 #: includes/class-wpsitechat-frontend.php:176
-#: includes/class-wpsitechat-messages.php:503
+#: includes/class-wpsitechat-messages.php:523
 msgid "Message deleted"
 msgstr ""
 
@@ -949,7 +949,7 @@ msgstr ""
 
 #. translators: %d: maximum length.
 #: includes/class-wpsitechat-frontend.php:246
-#: includes/class-wpsitechat-messages.php:148
+#: includes/class-wpsitechat-messages.php:163
 #, php-format
 msgid "The message is too long (maximum %d characters)."
 msgstr ""
@@ -1027,61 +1027,65 @@ msgstr ""
 msgid "The chat is not available for your account."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:39
+#: includes/class-wpsitechat-messages.php:45
 #: includes/class-wpsitechat-rest.php:116
 #: includes/class-wpsitechat-rest.php:589
 #: includes/class-wpsitechat-rest.php:659
 msgid "You are not a member of this chat."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:48
+#: includes/class-wpsitechat-messages.php:54
 #: includes/class-wpsitechat-rest.php:288
 msgid "You cannot message this user."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:53
+#: includes/class-wpsitechat-messages.php:59
 msgid "Too many messages. Please wait a little."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:63
+#: includes/class-wpsitechat-messages.php:69
 msgid "This sticker is not available."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:80
+#: includes/class-wpsitechat-messages.php:92
 #: includes/class-wpsitechat-rest.php:278
 #: includes/class-wpsitechat-rest.php:355
 msgid "The attachment is not available."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:143
+#: includes/class-wpsitechat-messages.php:155
 msgid "The message is empty."
 msgstr ""
 
 #. translators: %s: domain.
-#: includes/class-wpsitechat-messages.php:153
+#: includes/class-wpsitechat-messages.php:168
 #: includes/class-wpsitechat-rest.php:775
 #, php-format
 msgid "Links to %s are not allowed."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:297
+#: includes/class-wpsitechat-messages.php:255
+msgid "The message could not be saved."
+msgstr ""
+
+#: includes/class-wpsitechat-messages.php:315
 msgid "You cannot edit this message."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:301
+#: includes/class-wpsitechat-messages.php:319
 msgid "The time to edit this message has expired."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:348
+#: includes/class-wpsitechat-messages.php:367
 msgid "You cannot delete this message."
 msgstr ""
 
-#: includes/class-wpsitechat-messages.php:506
+#: includes/class-wpsitechat-messages.php:526
 msgid "[Sticker]"
 msgstr ""
 
 #. translators: %s: file name.
-#: includes/class-wpsitechat-messages.php:516
+#: includes/class-wpsitechat-messages.php:536
 #, php-format
 msgid "[File] %s"
 msgstr ""

@@ -12,6 +12,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Messages {
 
+	/**
+	 * Upper bound for a message length (the body column holds 65,535 bytes).
+	 */
+	const HARD_MAX = 16000;
+
+
 	const PAGE = 30;
 
 	/**
@@ -149,7 +155,10 @@ class WPSiteChat_Messages {
 			return new WP_Error( 'wpsitechat_empty', __( 'The message is empty.', 'sd-on-chat' ), array( 'status' => 400 ) );
 		}
 		$max = (int) WPSiteChat_Settings::get( 'max_length' );
-		if ( $max > 0 && mb_strlen( $body ) > $max ) {
+		if ( $max <= 0 || $max > self::HARD_MAX ) {
+			$max = self::HARD_MAX;
+		}
+		if ( mb_strlen( $body ) > $max ) {
 			/* translators: %d: maximum length. */
 			return new WP_Error( 'wpsitechat_too_long', sprintf( __( 'The message is too long (maximum %d characters).', 'sd-on-chat' ), $max ), array( 'status' => 400 ) );
 		}
@@ -227,7 +236,7 @@ class WPSiteChat_Messages {
 	public static function insert( $cid, $user_id, $type, $body, array $extra = array() ) {
 		global $wpdb;
 		$now = WPSiteChat_DB::now();
-		$wpdb->insert(
+		$ok  = $wpdb->insert(
 			WPSiteChat_DB::table( 'messages' ),
 			array_merge(
 				array(
@@ -242,6 +251,9 @@ class WPSiteChat_Messages {
 			)
 		);
 		$id = (int) $wpdb->insert_id;
+		if ( false === $ok || ! $id ) {
+			return new WP_Error( 'wpsitechat_db', __( 'The message could not be saved.', 'sd-on-chat' ), array( 'status' => 500 ) );
+		}
 		$wpdb->update(
 			WPSiteChat_DB::table( 'conversations' ),
 			array(
@@ -335,6 +347,7 @@ class WPSiteChat_Messages {
 			),
 			array( 'id' => $msg->id )
 		);
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET updated_at = %s WHERE reply_to = %d AND conversation_id = %d', WPSiteChat_DB::table( 'messages' ), $now, $msg->id, $msg->conversation_id ) );
 		WPSiteChat_Chats::touch( (int) $msg->conversation_id );
 		return true;
 	}
@@ -374,6 +387,7 @@ class WPSiteChat_Messages {
 		if ( ! $own ) {
 			WPSiteChat_Moderation::log( $user_id, 'delete_message', (int) $msg->sender_id, (int) $msg->id, self::cut( $msg->body, 200 ) );
 		}
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET updated_at = %s WHERE reply_to = %d AND conversation_id = %d', WPSiteChat_DB::table( 'messages' ), $now, $msg->id, $msg->conversation_id ) );
 		WPSiteChat_Chats::touch( (int) $msg->conversation_id );
 		WPSiteChat_DB::bump();
 		return true;

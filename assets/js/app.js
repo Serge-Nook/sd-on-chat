@@ -950,7 +950,7 @@
 	/* ------------------------------------------------------------------ Messages */
 
 	View.prototype.sig = function ( m ) {
-		return [ m.id, m.tmp || 0, m.edited ? 1 : 0, m.deleted ? 1 : 0, m.failed ? 1 : 0, m.body.length, m.preview ? 1 : 0 ].join( ':' );
+		return [ m.id, m.tmp || 0, m.edited ? 1 : 0, m.deleted ? 1 : 0, m.failed ? 1 : 0, m.body.length, m.preview ? 1 : 0, m.reply ? ( m.reply.deleted ? 'd' : '' ) + m.reply.text : '' ].join( ':' );
 	};
 
 	View.prototype.renderMessages = function () {
