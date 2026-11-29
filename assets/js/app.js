@@ -464,9 +464,6 @@
 	View.prototype.buildComposer = function () {
 		var self = this;
 		this.input = el( 'textarea', { class: 'wpsc-input', rows: '1', placeholder: t( 'write' ), 'aria-label': t( 'write' ) } );
-		if ( ST.max_length > 0 ) {
-			this.input.maxLength = ST.max_length;
-		}
 		this.file = el( 'input', { type: 'file', hidden: true, accept: ( ST.file_types || [] ).map( function ( x ) {
 			return '.' + x;
 		} ).join( ',' ) } );
