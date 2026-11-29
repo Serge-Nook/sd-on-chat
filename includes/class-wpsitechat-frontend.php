@@ -98,7 +98,7 @@ class WPSiteChat_Frontend {
 			'global_id' => WPSiteChat_Chats::global_id(),
 			'settings'  => array(
 				'poll'               => max( 2, (int) $s['poll_interval'] ),
-				'max_length'         => (int) $s['max_length'],
+				'max_length'         => ( (int) $s['max_length'] > 0 ) ? min( (int) $s['max_length'], WPSiteChat_Messages::HARD_MAX ) : WPSiteChat_Messages::HARD_MAX,
 				'edit_minutes'       => (int) $s['edit_minutes'],
 				'max_file_mb'        => (float) $s['max_file_mb'],
 				'file_types'         => WPSiteChat_Settings::file_types(),

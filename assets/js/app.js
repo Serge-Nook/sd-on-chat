@@ -1476,6 +1476,11 @@
 			Store.merge( cid, [ r ] );
 		} ).catch( function ( e ) {
 			self.showToast( e.message );
+			if ( self.cid === cid && ! self.editing && ! self.input.value ) {
+				self.startEdit( m );
+				self.input.value = body;
+				self.autosize();
+			}
 		} );
 	};
 
