@@ -56,19 +56,23 @@ class WPSiteChat_Messages {
 		$sticker = isset( $data['sticker'] ) ? (string) $data['sticker'] : '';
 		$file_id = isset( $data['file_id'] ) ? (int) $data['file_id'] : 0;
 		$body    = self::clean( isset( $data['body'] ) ? (string) $data['body'] : '' );
+		$reply   = isset( $data['reply_to'] ) ? self::reply_target( (int) $data['reply_to'], $cid ) : 0;
 
 		if ( '' !== $sticker ) {
 			if ( ! WPSiteChat_Stickers::is_available( $sticker ) ) {
 				return new WP_Error( 'wpsitechat_sticker', __( 'This sticker is not available.', 'sd-on-chat' ), array( 'status' => 400 ) );
 			}
-			return self::insert( $cid, $user_id, 'sticker', '', array( 'sticker' => $sticker ) );
+			return self::insert( $cid, $user_id, 'sticker', '', array(
+					'sticker'  => $sticker,
+					'reply_to' => $reply,
+				) );
 		}
 
 		$check = self::check_body( $body, $file_id > 0 );
 		if ( is_wp_error( $check ) ) {
 			return $check;
 		}
-		$extra = array();
+		$extra = array( 'reply_to' => $reply );
 		$type  = 'text';
 		if ( $file_id ) {
 			$file = WPSiteChat_Files::get( $file_id );
@@ -90,6 +94,41 @@ class WPSiteChat_Messages {
 			}
 		}
 		return self::insert( $cid, $user_id, $type, $body, $extra );
+	}
+
+	/**
+	 * Validates a reply target: a visible message of the same chat.
+	 *
+	 * @param int $id  Message ID.
+	 * @param int $cid Conversation ID.
+	 * @return int
+	 */
+	private static function reply_target( $id, $cid ) {
+		if ( $id <= 0 ) {
+			return 0;
+		}
+		$row = self::get( $id );
+		return ( $row && (int) $row->conversation_id === (int) $cid && 'system' !== $row->type && empty( $row->deleted_at ) ) ? (int) $row->id : 0;
+	}
+
+	/**
+	 * Short quote of a replied-to message.
+	 *
+	 * @param int $id Message ID.
+	 * @return array|null
+	 */
+	public static function reply_card( $id ) {
+		$row = self::get( $id );
+		if ( ! $row ) {
+			return null;
+		}
+		$sender = WPSiteChat_Access::user_card( (int) $row->sender_id );
+		return array(
+			'id'      => (int) $row->id,
+			'name'    => $sender['name'],
+			'text'    => self::cut( self::plain( $row ), 140 ),
+			'deleted' => ! empty( $row->deleted_at ),
+		);
 	}
 
 	/**
@@ -395,6 +434,7 @@ class WPSiteChat_Messages {
 			'file'            => null,
 			'sticker'         => null,
 			'preview'         => null,
+			'reply'           => null,
 			'created_at'      => WPSiteChat_DB::iso( $row->created_at ),
 			'edited'          => ! empty( $row->edited_at ),
 			'deleted'         => $deleted,
@@ -416,6 +456,9 @@ class WPSiteChat_Messages {
 		}
 		if ( ! $deleted && $row->preview_id && WPSiteChat_Settings::get( 'link_previews' ) ) {
 			$out['preview'] = WPSiteChat_Links::format( WPSiteChat_Links::get( (int) $row->preview_id ) );
+		}
+		if ( ! $deleted && ! empty( $row->reply_to ) ) {
+			$out['reply'] = self::reply_card( (int) $row->reply_to );
 		}
 		return $out;
 	}

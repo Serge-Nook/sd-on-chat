@@ -26,7 +26,11 @@
 		if ( window.matchMedia ) {
 			var mq = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 			var onChange = function () {
-				self.set( self.name, self.wanted );
+				if ( self.refresh ) {
+					self.refresh();
+				} else {
+					self.set( self.name, self.wanted );
+				}
 			};
 			if ( mq.addEventListener ) {
 				mq.addEventListener( 'change', onChange );
@@ -37,7 +41,7 @@
 	Theme.prototype.set = function ( name, animate ) {
 		var root = this.root;
 		this.wanted = animate;
-		animate = !! animate && ! C.reducedMotion() && ! ( C.cfg.settings && C.cfg.settings.disable_animations );
+		animate = !! animate && ! ( C.cfg.settings && C.cfg.settings.disable_animations );
 		( C.cfg.settings.themes || [] ).forEach( function ( n ) {
 			root.classList.remove( 'wpsc-theme-' + n );
 		} );

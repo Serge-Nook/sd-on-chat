@@ -56,6 +56,8 @@ class WPSiteChat_Settings {
 			'widget_enabled'           => 1,
 			'widget_position'          => 'right',
 			'widget_color'             => '#2563eb',
+			'widget_offset_bottom'     => 20,
+			'widget_offset_side'       => 20,
 			'hide_widget_on_shortcode' => 1,
 			'email_notifications'      => 1,
 			'email_delay'              => 15,

@@ -560,9 +560,10 @@ class WPSiteChat_REST {
 			get_current_user_id(),
 			absint( $req['conversation_id'] ),
 			array(
-				'body'    => is_string( $req['body'] ) ? $req['body'] : '',
-				'sticker' => is_string( $req['sticker'] ) ? $req['sticker'] : '',
-				'file_id' => absint( $req['file_id'] ),
+				'body'     => is_string( $req['body'] ) ? $req['body'] : '',
+				'sticker'  => is_string( $req['sticker'] ) ? $req['sticker'] : '',
+				'file_id'  => absint( $req['file_id'] ),
+				'reply_to' => absint( $req['reply_to'] ),
 			)
 		);
 		if ( is_wp_error( $id ) ) {
@@ -808,7 +809,11 @@ class WPSiteChat_REST {
 	 * @return WP_REST_Response
 	 */
 	public static function delete_ban( WP_REST_Request $req ) {
-		return rest_ensure_response( array( 'lifted' => WPSiteChat_Moderation::unban( absint( $req['user_id'] ), get_current_user_id() ) ) );
+		$uid = absint( $req['user_id'] );
+		if ( WPSiteChat_Access::is_moderator( $uid ) && ! current_user_can( 'manage_options' ) ) {
+			return self::error( 'wpsitechat_user', __( 'This user cannot be blocked.', 'sd-on-chat' ), 403 );
+		}
+		return rest_ensure_response( array( 'lifted' => WPSiteChat_Moderation::unban( $uid, get_current_user_id() ) ) );
 	}
 
 	/**

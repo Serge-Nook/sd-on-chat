@@ -129,6 +129,8 @@ class WPSiteChat_Admin {
 					'left'  => __( 'Bottom left', 'sd-on-chat' ),
 				),
 			),
+			'widget_offset_bottom'     => array( 'look', 'number', __( 'Widget offset from the bottom, px', 'sd-on-chat' ) ),
+			'widget_offset_side'       => array( 'look', 'number', __( 'Widget offset from the side, px', 'sd-on-chat' ) ),
 			'widget_color'             => array( 'look', 'color', __( 'Widget button color', 'sd-on-chat' ) ),
 			'stickers_enabled'         => array( 'stickers', 'bool', __( 'Animated stickers', 'sd-on-chat' ) ),
 			'disabled_collections'     => array( 'stickers', 'multi', __( 'Disabled collections', 'sd-on-chat' ), '', $cols ),
@@ -555,7 +557,7 @@ class WPSiteChat_Admin {
 				$user = WPSiteChat_Access::user_card( (int) $r->sender_id );
 				$file = $r->file_id ? WPSiteChat_Files::get( (int) $r->file_id ) : null;
 				$text = 'system' === $r->type ? $r->body : ( $r->deleted_at ? '' : $r->body );
-				fputcsv( $out, array( $r->id, $r->conversation_id, 'direct' === $r->ctype ? 'direct' : $r->title, $r->created_at, $r->sender_id, $user['name'], $r->type, self::csv_safe( $text ), $file ? $file->name : ( '' !== $r->sticker ? $r->sticker : '' ), $r->edited_at ? 1 : 0, $r->deleted_at ? 1 : 0 ) );
+				fputcsv( $out, array( $r->id, $r->conversation_id, 'direct' === $r->ctype ? 'direct' : self::csv_safe( $r->title ), $r->created_at, $r->sender_id, self::csv_safe( $user['name'] ), $r->type, self::csv_safe( $text ), self::csv_safe( $file ? $file->name : $r->sticker ), $r->edited_at ? 1 : 0, $r->deleted_at ? 1 : 0 ) );
 			}
 		} while ( count( $rows ) === 1000 ); // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose

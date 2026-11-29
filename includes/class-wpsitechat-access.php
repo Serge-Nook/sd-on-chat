@@ -117,7 +117,7 @@ class WPSiteChat_Access {
 		return array(
 			'theme'         => $theme,
 			'sound'         => '' === $sound ? (bool) WPSiteChat_Settings::get( 'sound_default' ) : (bool) $sound,
-			'animations'    => '' === $anim ? true : (bool) $anim,
+			'animations'    => '' === $anim ? null : (bool) $anim,
 			'email'         => '' === $email ? true : (bool) $email,
 			'notifications' => (bool) $push,
 			'recent_emoji'  => is_array( $recent ) ? array_values( $recent ) : array(),

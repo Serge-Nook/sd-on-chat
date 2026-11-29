@@ -79,7 +79,10 @@ class WPSiteChat_Notify {
 			$prefs = WPSiteChat_Access::prefs( $uid );
 			$user  = get_userdata( $uid );
 			$mark  = true;
-			if ( $user && $prefs['email'] && WPSiteChat_Access::can_chat( $uid ) && time() - $seen >= $delay ) {
+			if ( $user && $prefs['email'] && WPSiteChat_Access::can_chat( $uid ) ) {
+				if ( time() - $seen < $delay ) {
+					continue;
+				}
 				$mark = self::mail( $user, $convs );
 				++$sent;
 			}

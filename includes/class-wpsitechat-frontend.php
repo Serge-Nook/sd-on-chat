@@ -110,6 +110,8 @@ class WPSiteChat_Frontend {
 				'disable_animations' => (bool) $s['disable_animations'],
 				'format_buttons'     => (bool) $s['format_buttons'],
 				'position'           => 'left' === $s['widget_position'] ? 'left' : 'right',
+				'offset_bottom'      => min( 400, (int) $s['widget_offset_bottom'] ),
+				'offset_side'        => min( 400, (int) $s['widget_offset_side'] ),
 				'color'              => sanitize_hex_color( $s['widget_color'] ) ? sanitize_hex_color( $s['widget_color'] ) : '#2563eb',
 				'themes'             => WPSiteChat_Settings::THEMES,
 				'animated'           => WPSiteChat_Settings::ANIMATED_THEMES,
@@ -256,6 +258,12 @@ class WPSiteChat_Frontend {
 			'ev_renamed'          => __( '%1$s renamed the chat to «%3$s»', 'sd-on-chat' ),
 			'moderator'           => __( 'moderator', 'sd-on-chat' ),
 			'unread'              => __( 'New messages', 'sd-on-chat' ),
+			'reply'               => __( 'Reply', 'sd-on-chat' ),
+			/* translators: %s: user name. */
+			'replying_to'         => __( 'Reply to %s', 'sd-on-chat' ),
+			'reply_missing'       => __( 'The original message is not loaded.', 'sd-on-chat' ),
+			'fullscreen'          => __( 'Full screen', 'sd-on-chat' ),
+			'exit_fullscreen'     => __( 'Exit full screen', 'sd-on-chat' ),
 		);
 	}
 

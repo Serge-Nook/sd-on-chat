@@ -165,6 +165,9 @@
 		node.setAttribute( 'role', 'img' );
 		node.setAttribute( 'aria-label', t( 'sticker' ) );
 		Promise.all( [ lottie(), C.loadJSON( sticker.url ) ] ).then( function ( res ) {
+			if ( node._wpscDead ) {
+				return;
+			}
 			var anim = res[ 0 ].loadAnimation( {
 				container: node,
 				renderer: 'svg',
@@ -173,7 +176,7 @@
 				animationData: JSON.parse( JSON.stringify( res[ 1 ] ) )
 			} );
 			players.set( node, anim );
-			if ( animate && ! C.reducedMotion() ) {
+			if ( animate ) {
 				anim.play();
 				watch( node );
 			} else {
@@ -182,6 +185,28 @@
 			}
 		} ).catch( function () {
 			node.textContent = '🖼';
+		} );
+	}
+
+	/**
+	 * Releases Lottie players of stickers inside a node that is being discarded.
+	 *
+	 * @param {Element} scope Container.
+	 */
+	function disposeStickers( scope ) {
+		if ( ! scope || ! scope.querySelectorAll ) {
+			return;
+		}
+		Array.prototype.forEach.call( scope.querySelectorAll( '.wpsc-sticker' ), function ( n ) {
+			n._wpscDead = true;
+			var a = players.get( n );
+			if ( a ) {
+				a.destroy();
+				players.delete( n );
+			}
+			if ( observer ) {
+				observer.unobserve( n );
+			}
 		} );
 	}
 
@@ -225,6 +250,7 @@
 		Array.prototype.forEach.call( this.tabs.children, function ( b, j ) {
 			b.classList.toggle( 'is-active', i === j );
 		} );
+		disposeStickers( this.body );
 		this.body.textContent = '';
 		this.body.appendChild( el( 'div', { class: 'wpsc-picker-group', text: col.title } ) );
 		var g = el( 'div', { class: 'wpsc-sticker-grid' } );
@@ -244,4 +270,5 @@
 	C.EmojiPicker = EmojiPicker;
 	C.StickerPicker = StickerPicker;
 	C.renderSticker = renderSticker;
+	C.disposeStickers = disposeStickers;
 }() );

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Install {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/**
 	 * Activation hook.
@@ -96,6 +96,7 @@ class WPSiteChat_Install {
 			file_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			sticker varchar(64) NOT NULL DEFAULT '',
 			preview_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			reply_to bigint(20) unsigned NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL,
 			updated_at datetime NOT NULL,
 			edited_at datetime DEFAULT NULL,

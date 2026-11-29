@@ -319,6 +319,25 @@
 		return el( 'button', { type: 'button', class: 'wpsc-btn wpsc-icon-btn' + ( cls ? ' ' + cls : '' ), title: label, 'aria-label': label, onclick: onclick }, C.icon( iconName ) );
 	}
 
+	function motion() {
+		if ( ST.disable_animations ) {
+			return false;
+		}
+		var a = Store.prefs.animations;
+		return a === true || ( a !== false && ! C.reducedMotion() );
+	}
+
+	function excerpt( m ) {
+		if ( m.sticker ) {
+			return t( 'sticker' );
+		}
+		var text = ( m.body || '' ).replace( /\s+/g, ' ' ).trim();
+		if ( ! text && m.file ) {
+			text = t( 'file' ) + ': ' + m.file.name;
+		}
+		return Array.from( text ).length > 140 ? Array.from( text ).slice( 0, 139 ).join( '' ) + '…' : text;
+	}
+
 	function avatar( url, alt, online ) {
 		var wrap = el( 'span', { class: 'wpsc-avatar' }, el( 'img', { src: url || '', alt: alt || '', loading: 'lazy', width: 40, height: 40 } ) );
 		if ( online ) {
@@ -338,6 +357,7 @@
 		this.editing = null;
 		this.build();
 		this.theme = new C.Theme( this.root );
+		this.theme.refresh = this.applyTheme.bind( this );
 		this.applyTheme();
 		Store.views.push( this );
 		this.bind();
@@ -358,6 +378,16 @@
 		var root = this.root;
 		root.classList.add( 'wpsc-pos-' + ST.position );
 		root.style.setProperty( '--wpsc-launcher', ST.color );
+		root.style.setProperty( '--wpsc-offset-b', ( ST.offset_bottom >= 0 ? ST.offset_bottom : 20 ) + 'px' );
+		root.style.setProperty( '--wpsc-offset-x', ( ST.offset_side >= 0 ? ST.offset_side : 20 ) + 'px' );
+		this.fsBtns = [];
+		var fsBtn = function () {
+			var b = btn( 'expand', t( 'fullscreen' ), function () {
+				self.toggleFullscreen();
+			}, 'wpsc-fs-btn' );
+			self.fsBtns.push( b );
+			return b;
+		};
 		if ( this.mode === 'widget' ) {
 			this.badgeEl = el( 'span', { class: 'wpsc-badge', 'aria-hidden': 'true' } );
 			this.launcher = el( 'button', { type: 'button', class: 'wpsc-launcher', 'aria-label': t( 'open_chat' ), 'aria-expanded': 'false', onclick: function () {
@@ -381,6 +411,7 @@
 			btn( 'settings', t( 'settings' ), function () {
 				self.settingsDialog();
 			} ),
+			fsBtn(),
 			this.mode === 'widget' ? btn( 'close', t( 'close' ), function () {
 				self.toggle( false );
 			}, 'wpsc-close' ) : null
@@ -398,6 +429,7 @@
 			el( 'button', { type: 'button', class: 'wpsc-head-info', onclick: function () {
 				self.infoDialog();
 			} }, [ this.hAvatar, el( 'span', { class: 'wpsc-head-text' }, [ this.hTitle, this.hSub ] ) ] ),
+			fsBtn(),
 			btn( 'more', t( 'chat_info' ), function () {
 				self.infoDialog();
 			} ),
@@ -431,12 +463,19 @@
 
 	View.prototype.buildComposer = function () {
 		var self = this;
-		this.input = el( 'textarea', { class: 'wpsc-input', rows: '1', placeholder: t( 'write' ), 'aria-label': t( 'write' ), maxlength: String( ST.max_length || 2000 ) } );
+		this.input = el( 'textarea', { class: 'wpsc-input', rows: '1', placeholder: t( 'write' ), 'aria-label': t( 'write' ) } );
+		if ( ST.max_length > 0 ) {
+			this.input.maxLength = ST.max_length;
+		}
 		this.file = el( 'input', { type: 'file', hidden: true, accept: ( ST.file_types || [] ).map( function ( x ) {
 			return '.' + x;
 		} ).join( ',' ) } );
 		this.editBar = el( 'div', { class: 'wpsc-editbar', hidden: true }, [ el( 'span', { text: t( 'editing' ) } ), btn( 'close', t( 'cancel' ), function () {
 			self.stopEdit();
+		} ) ] );
+		this.replyText = el( 'span', { class: 'wpsc-replybar-text' } );
+		this.replyBar = el( 'div', { class: 'wpsc-replybar', hidden: true }, [ C.icon( 'reply', 16 ), this.replyText, btn( 'close', t( 'cancel' ), function () {
+			self.stopReply();
 		} ) ] );
 		this.uploadBar = el( 'div', { class: 'wpsc-uploadbar', hidden: true } );
 		this.popover = el( 'div', { class: 'wpsc-popover', hidden: true } );
@@ -466,7 +505,7 @@
 				self.file.click();
 			} ) : null
 		] );
-		return el( 'div', { class: 'wpsc-composer' }, [ this.popover, this.editBar, this.uploadBar, tools, el( 'div', { class: 'wpsc-input-row' }, [ this.input, this.sendBtn ] ), this.file ] );
+		return el( 'div', { class: 'wpsc-composer' }, [ this.popover, this.editBar, this.replyBar, this.uploadBar, tools, el( 'div', { class: 'wpsc-input-row' }, [ this.input, this.sendBtn ] ), this.file ] );
 	};
 
 	View.prototype.bind = function () {
@@ -602,6 +641,19 @@
 			}, { root: this.scroller, rootMargin: '200px 0px 0px 0px' } ).observe( this.sentinel );
 		}
 		this.feed.addEventListener( 'click', function ( e ) {
+			var quote = e.target.closest( '.wpsc-quote' );
+			if ( quote ) {
+				self.jumpTo( parseInt( quote.getAttribute( 'data-reply' ), 10 ) );
+				return;
+			}
+			var rep = e.target.closest( '.wpsc-msg-reply' );
+			if ( rep ) {
+				var rm = self.findMsg( rep.closest( '.wpsc-msg' ) );
+				if ( rm ) {
+					self.startReply( rm );
+				}
+				return;
+			}
 			var more = e.target.closest( '.wpsc-msg-more' );
 			if ( more ) {
 				self.messageMenu( more.closest( '.wpsc-msg' ), more );
@@ -625,12 +677,29 @@
 					self.closeDialog();
 				} else if ( ! self.popover.hidden ) {
 					self.popover.hidden = true;
+				} else if ( self.replyTo && self.panel.contains( document.activeElement ) ) {
+					self.stopReply();
+				} else if ( self.root.classList.contains( 'wpsc-fs' ) && ! document.fullscreenElement ) {
+					self.toggleFullscreen( false );
 				} else if ( self.mode === 'widget' && self.opened && self.panel.contains( document.activeElement ) ) {
 					self.toggle( false );
 					self.launcher.focus();
 				}
 			}
 		} );
+		var onFs = function () {
+			var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+			if ( fsEl === self.panel ) {
+				self.fsApi = true;
+			} else if ( self.fsApi ) {
+				self.fsApi = false;
+				if ( self.root.classList.contains( 'wpsc-fs' ) ) {
+					self.toggleFullscreen( false );
+				}
+			}
+		};
+		document.addEventListener( 'fullscreenchange', onFs );
+		document.addEventListener( 'webkitfullscreenchange', onFs );
 		document.addEventListener( 'click', function ( e ) {
 			if ( ! self.popover.hidden && ! self.popover.contains( e.target ) && ! e.target.closest( '.wpsc-emoji-btn,.wpsc-sticker-open' ) ) {
 				self.popover.hidden = true;
@@ -657,7 +726,7 @@
 
 	View.prototype.applyTheme = function () {
 		var theme = this.forcedTheme || ( ST.lock_theme ? ST.default_theme : Store.prefs.theme ) || ST.default_theme || 'light';
-		this.theme.set( theme, Store.prefs.animations !== false && ( ST.animated || [] ).indexOf( theme ) > -1 );
+		this.theme.set( theme, motion() && ( ST.animated || [] ).indexOf( theme ) > -1 );
 		this.root.setAttribute( 'data-theme', theme );
 	};
 
@@ -669,6 +738,9 @@
 		this.root.classList.toggle( 'is-open', this.opened );
 		this.launcher.setAttribute( 'aria-expanded', this.opened ? 'true' : 'false' );
 		sessionStorage.setItem( 'wpsc-widget-open', this.opened ? '1' : '0' );
+		if ( ! this.opened && this.root.classList.contains( 'wpsc-fs' ) ) {
+			this.toggleFullscreen( false );
+		}
 		document.documentElement.classList.toggle( 'wpsc-widget-open', this.opened );
 		if ( this.opened ) {
 			this.theme.set( this.theme.name, this.theme.wanted );
@@ -773,10 +845,12 @@
 		if ( this.editing ) {
 			this.stopEdit();
 		}
+		this.stopReply();
 		this.cid = cid;
 		this.readUpto = 0;
 		this.unreadFrom = c.unread ? c.last_read_id : 0;
 		this.unreadNode = null;
+		C.disposeStickers( this.feed );
 		this.feed.textContent = '';
 		this.nodes = {};
 		this.root.classList.remove( 'wpsc-no-conv' );
@@ -920,6 +994,11 @@
 		if ( ! placed ) {
 			this.unreadNode = null;
 		}
+		Object.keys( nodes ).forEach( function ( k ) {
+			if ( fresh[ k ] !== nodes[ k ] ) {
+				C.disposeStickers( nodes[ k ] );
+			}
+		} );
 		this.nodes = fresh;
 		var before = this.scroller.scrollHeight - this.scroller.scrollTop;
 		this.feed.textContent = '';
@@ -979,9 +1058,12 @@
 		if ( m.deleted ) {
 			bubble.appendChild( el( 'div', { class: 'wpsc-msg-text wpsc-deleted-text', text: t( 'deleted' ) } ) );
 		} else {
+			if ( m.reply ) {
+				bubble.appendChild( el( 'button', { type: 'button', class: 'wpsc-quote', 'data-reply': m.reply.id, title: t( 'reply' ) }, [ el( 'strong', { text: m.reply.name } ), el( 'span', { text: m.reply.text } ) ] ) );
+			}
 			if ( m.sticker ) {
 				var st = el( 'div' );
-				C.renderSticker( st, m.sticker, this.theme.animate || ! ST.disable_animations && Store.prefs.animations !== false );
+				C.renderSticker( st, m.sticker, motion() );
 				bubble.appendChild( st );
 			}
 			if ( m.file ) {
@@ -1002,6 +1084,9 @@
 		bubble.appendChild( meta );
 		node.appendChild( bubble );
 		if ( m.id > 0 ) {
+			if ( ! m.deleted ) {
+				node.appendChild( el( 'button', { type: 'button', class: 'wpsc-msg-reply', 'aria-label': t( 'reply' ), title: t( 'reply' ) }, C.icon( 'reply', 16 ) ) );
+			}
 			node.appendChild( el( 'button', { type: 'button', class: 'wpsc-msg-more', 'aria-label': t( 'chat_info' ), title: '…' }, C.icon( 'more', 16 ) ) );
 		}
 		return node;
@@ -1160,7 +1245,7 @@
 		if ( ! body.trim() ) {
 			return;
 		}
-		if ( Array.from( body ).length > ST.max_length ) {
+		if ( ST.max_length > 0 && Array.from( body ).length > ST.max_length ) {
 			this.showToast( t( 'too_long', ST.max_length ) );
 			return;
 		}
@@ -1177,6 +1262,12 @@
 		var self = this;
 		var cid = this.cid;
 		var tmp = Date.now() + Math.random();
+		var reply = null;
+		if ( this.replyTo && +this.replyTo.conversation_id === +cid ) {
+			data.reply_to = this.replyTo.id;
+			reply = { id: this.replyTo.id, name: this.replyTo.sender.name, text: excerpt( this.replyTo ), deleted: false };
+		}
+		this.stopReply();
 		var draft = {
 			id: 0,
 			tmp: tmp,
@@ -1187,6 +1278,7 @@
 			file: local && local.file || null,
 			sticker: data.sticker ? { id: data.sticker, url: cfg.assets + 'stickers/' + data.sticker + '.json' } : null,
 			preview: null,
+			reply: reply,
 			created_at: new Date().toISOString(),
 			edited: false,
 			deleted: false,
@@ -1279,7 +1371,82 @@
 		return m.id > 0 && ! m.deleted && m.type === 'text' && m.sender.id === Store.me.id && ( ! ST.edit_minutes || Date.now() - new Date( m.created_at ) < ST.edit_minutes * 60000 );
 	};
 
+	View.prototype.startReply = function ( m ) {
+		if ( ! m || m.id <= 0 || m.deleted || Store.ban ) {
+			return;
+		}
+		if ( this.editing ) {
+			this.stopEdit();
+		}
+		this.replyTo = m;
+		this.replyText.textContent = '';
+		this.replyText.appendChild( el( 'strong', { text: t( 'replying_to', m.sender.name ) } ) );
+		this.replyText.appendChild( el( 'span', { text: excerpt( m ) } ) );
+		this.replyBar.hidden = false;
+		this.input.focus();
+	};
+
+	View.prototype.stopReply = function () {
+		this.replyTo = null;
+		if ( this.replyBar ) {
+			this.replyBar.hidden = true;
+		}
+	};
+
+	View.prototype.jumpTo = function ( id ) {
+		var node = this.nodes && this.nodes[ 'i' + id ];
+		if ( ! node ) {
+			this.showToast( t( 'reply_missing' ) );
+			return;
+		}
+		var sr = this.scroller.getBoundingClientRect();
+		var nr = node.getBoundingClientRect();
+		this.scroller.scrollTop += nr.top - sr.top - ( sr.height - nr.height ) / 2;
+		node.classList.remove( 'is-flash' );
+		void node.offsetWidth;
+		node.classList.add( 'is-flash' );
+		setTimeout( function () {
+			node.classList.remove( 'is-flash' );
+		}, 1600 );
+	};
+
+	View.prototype.toggleFullscreen = function ( on ) {
+		on = on === undefined ? ! this.root.classList.contains( 'wpsc-fs' ) : !! on;
+		this.root.classList.toggle( 'wpsc-fs', on );
+		document.documentElement.classList.toggle( 'wpsc-fs-open', on );
+		this.fsBtns.forEach( function ( b ) {
+			var label = t( on ? 'exit_fullscreen' : 'fullscreen' );
+			b.textContent = '';
+			b.appendChild( C.icon( on ? 'collapse' : 'expand' ) );
+			b.setAttribute( 'aria-label', label );
+			b.title = label;
+		} );
+		var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+		var panel = this.panel;
+		if ( on && ! fsEl ) {
+			var req = panel.requestFullscreen || panel.webkitRequestFullscreen;
+			if ( req ) {
+				try {
+					var pr = req.call( panel );
+					if ( pr && pr.catch ) {
+						pr.catch( function () {} );
+					}
+				} catch ( err ) {}
+			}
+		} else if ( ! on && fsEl === panel ) {
+			var exit = document.exitFullscreen || document.webkitExitFullscreen;
+			if ( exit ) {
+				var px = exit.call( document );
+				if ( px && px.catch ) {
+					px.catch( function () {} );
+				}
+			}
+		}
+		this.scrollBottom();
+	};
+
 	View.prototype.startEdit = function ( m ) {
+		this.stopReply();
 		this.editing = m;
 		this.editBar.hidden = false;
 		this.composer.classList.add( 'is-editing' );
@@ -1347,7 +1514,7 @@
 		} else {
 			if ( ! this.stickerPicker ) {
 				this.stickerPicker = new C.StickerPicker( {
-					animate: Store.prefs.animations !== false && ! ST.disable_animations,
+					animate: motion(),
 					onPick: function ( id ) {
 						self.popover.hidden = true;
 						if ( ! Store.ban && self.cid ) {
@@ -1381,6 +1548,11 @@
 		var mine = m.sender.id === Store.me.id;
 		var c = Store.convs[ this.cid ] || {};
 		var items = [];
+		if ( ! m.deleted && m.type !== 'system' && ! Store.ban ) {
+			items.push( [ t( 'reply' ), function () {
+				self.startReply( m );
+			} ] );
+		}
 		if ( ! m.deleted && m.body ) {
 			items.push( [ t( 'copy' ), function () {
 				if ( navigator.clipboard ) {
@@ -1596,7 +1768,7 @@
 			parts.push( el( 'div', { class: 'wpsc-label', text: t( 'theme' ) } ), grid );
 		}
 		var toggle = function ( key, label, onOn ) {
-			var input = el( 'input', { type: 'checkbox', checked: !! p[ key ] } );
+			var input = el( 'input', { type: 'checkbox', checked: key === 'animations' ? motion() : !! p[ key ] } );
 			input.addEventListener( 'change', function () {
 				var v = input.checked;
 				var go = function () {
