@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.1.4 =
+* Long pasted text is no longer clipped silently: the chat shows the length limit instead.
 
 = 0.1.3 =
 * The chat checks the same length limit as the server; a rejected edit keeps the text in the composer.
