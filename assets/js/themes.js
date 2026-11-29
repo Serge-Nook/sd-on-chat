@@ -100,7 +100,11 @@
 				return;
 			}
 			raf = window.requestAnimationFrame( frame );
-			var dt = last ? Math.min( 100, ts - last ) : 16;
+			if ( ! last ) {
+				last = ts;
+				return;
+			}
+			var dt = Math.min( 100, ts - last );
 			if ( ! theme.visible || document.hidden || dt < ( scene.fps ? 1000 / scene.fps : 0 ) ) {
 				if ( ! theme.visible || document.hidden ) {
 					last = ts;
