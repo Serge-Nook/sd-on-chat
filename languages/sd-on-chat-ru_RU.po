@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SD-ON Chat 0.1.0\n"
+"Project-Id-Version: SD-ON Chat 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sd-on-chat\n"
 "Last-Translator: Горшков Сергей Владимирович\n"
 "MIME-Version: 1.0\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T10:55:17+00:00\n"
+"POT-Creation-Date: 2026-11-29T16:14:06+00:00\n"
 "PO-Revision-Date: 2026-11-28 12:00+0300\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sd-on-chat\n"
@@ -46,7 +46,7 @@ msgstr "Удалённый пользователь"
 
 #: includes/class-wpsitechat-admin.php:33
 #: includes/class-wpsitechat-admin.php:44
-#: includes/class-wpsitechat-frontend.php:204
+#: includes/class-wpsitechat-frontend.php:206
 msgid "Settings"
 msgstr "Настройки"
 
@@ -55,7 +55,7 @@ msgid "Chat settings"
 msgstr "Настройки чата"
 
 #: includes/class-wpsitechat-admin.php:45
-#: includes/class-wpsitechat-admin.php:171
+#: includes/class-wpsitechat-admin.php:173
 msgid "Guest access"
 msgstr "Доступ для гостей"
 
@@ -84,7 +84,7 @@ msgid "Appearance"
 msgstr "Оформление"
 
 #: includes/class-wpsitechat-admin.php:72
-#: includes/class-wpsitechat-frontend.php:165
+#: includes/class-wpsitechat-frontend.php:167
 msgid "Stickers"
 msgstr "Стикеры"
 
@@ -242,302 +242,310 @@ msgid "Bottom left"
 msgstr "Слева внизу"
 
 #: includes/class-wpsitechat-admin.php:132
+msgid "Widget offset from the bottom, px"
+msgstr "Отступ виджета снизу, px"
+
+#: includes/class-wpsitechat-admin.php:133
+msgid "Widget offset from the side, px"
+msgstr "Отступ виджета сбоку, px"
+
+#: includes/class-wpsitechat-admin.php:134
 msgid "Widget button color"
 msgstr "Цвет кнопки виджета"
 
-#: includes/class-wpsitechat-admin.php:133
+#: includes/class-wpsitechat-admin.php:135
 msgid "Animated stickers"
 msgstr "Анимированные стикеры"
 
-#: includes/class-wpsitechat-admin.php:134
+#: includes/class-wpsitechat-admin.php:136
 msgid "Disabled collections"
 msgstr "Отключённые коллекции"
 
-#: includes/class-wpsitechat-admin.php:135
+#: includes/class-wpsitechat-admin.php:137
 msgid "Sound on by default"
 msgstr "Звук включён по умолчанию"
 
-#: includes/class-wpsitechat-admin.php:136
+#: includes/class-wpsitechat-admin.php:138
 msgid "E-mail digests for offline users"
 msgstr "E-mail-сводки для пользователей не в сети"
 
-#: includes/class-wpsitechat-admin.php:137
+#: includes/class-wpsitechat-admin.php:139
 msgid "Send after, minutes"
 msgstr "Отправлять через, минут"
 
-#: includes/class-wpsitechat-admin.php:137
+#: includes/class-wpsitechat-admin.php:139
 msgid "Unread messages are combined into one e-mail."
 msgstr "Непрочитанные сообщения объединяются в одно письмо."
 
-#: includes/class-wpsitechat-admin.php:138
+#: includes/class-wpsitechat-admin.php:140
 msgid "Include the SD-ON general chat in e-mails"
 msgstr "Включать общий чат SD-ON в письма"
 
-#: includes/class-wpsitechat-admin.php:139
+#: includes/class-wpsitechat-admin.php:141
 msgid "Invitation text"
 msgstr "Текст приглашения"
 
-#: includes/class-wpsitechat-admin.php:139
+#: includes/class-wpsitechat-admin.php:141
 msgid "Basic HTML is allowed. Empty — default text."
 msgstr "Разрешён простой HTML. Пусто — текст по умолчанию."
 
-#: includes/class-wpsitechat-admin.php:140
+#: includes/class-wpsitechat-admin.php:142
 msgid "Button text"
 msgstr "Текст кнопки"
 
-#: includes/class-wpsitechat-admin.php:140
+#: includes/class-wpsitechat-admin.php:142
 msgid "Empty — «Log in / Register»."
 msgstr "Пусто — «Войти / Зарегистрироваться»."
 
-#: includes/class-wpsitechat-admin.php:141
+#: includes/class-wpsitechat-admin.php:143
 msgid "Button URL"
 msgstr "Ссылка кнопки"
 
-#: includes/class-wpsitechat-admin.php:141
+#: includes/class-wpsitechat-admin.php:143
 msgid "Empty — the WordPress login page."
 msgstr "Пусто — страница входа WordPress."
 
-#: includes/class-wpsitechat-admin.php:152
+#: includes/class-wpsitechat-admin.php:154
 msgid "SD-ON Chat settings"
 msgstr "Настройки SD-ON Chat"
 
-#: includes/class-wpsitechat-admin.php:161
+#: includes/class-wpsitechat-admin.php:163
 msgid "Shortcode"
 msgstr "Шорткод"
 
-#: includes/class-wpsitechat-admin.php:162
+#: includes/class-wpsitechat-admin.php:164
 msgid "Author: Горшков Сергей Владимирович"
 msgstr "Автор: Горшков Сергей Владимирович"
 
-#: includes/class-wpsitechat-admin.php:173
+#: includes/class-wpsitechat-admin.php:175
 msgid "Guests do not see the chat. On pages with [wpsite_chat] they see this invitation instead."
 msgstr "Гости не видят чат. На страницах с [wpsite_chat] вместо него показывается это приглашение."
 
-#: includes/class-wpsitechat-admin.php:175
+#: includes/class-wpsitechat-admin.php:177
 msgid "Preview"
 msgstr "Предпросмотр"
 
-#: includes/class-wpsitechat-admin.php:186
+#: includes/class-wpsitechat-admin.php:188
 msgid "Saved."
 msgstr "Сохранено."
 
-#: includes/class-wpsitechat-admin.php:252
-#: includes/class-wpsitechat-admin.php:443
-#: includes/class-wpsitechat-admin.php:530
+#: includes/class-wpsitechat-admin.php:254
+#: includes/class-wpsitechat-admin.php:445
+#: includes/class-wpsitechat-admin.php:532
 msgid "Access denied."
 msgstr "Доступ запрещён."
 
-#: includes/class-wpsitechat-admin.php:318
+#: includes/class-wpsitechat-admin.php:320
 msgid "Reports"
 msgstr "Жалобы"
 
-#: includes/class-wpsitechat-admin.php:319
+#: includes/class-wpsitechat-admin.php:321
 msgid "Active blocks"
 msgstr "Активные блокировки"
 
-#: includes/class-wpsitechat-admin.php:320
+#: includes/class-wpsitechat-admin.php:322
 msgid "Moderation log"
 msgstr "Журнал модерации"
 
-#: includes/class-wpsitechat-admin.php:324
+#: includes/class-wpsitechat-admin.php:326
 msgid "Chat moderation"
 msgstr "Модерация чата"
 
-#: includes/class-wpsitechat-admin.php:338
+#: includes/class-wpsitechat-admin.php:340
 msgid "Open"
 msgstr "Открытые"
 
-#: includes/class-wpsitechat-admin.php:338
+#: includes/class-wpsitechat-admin.php:340
 msgid "All"
 msgstr "Все"
 
-#: includes/class-wpsitechat-admin.php:339
-#: includes/class-wpsitechat-admin.php:390
-#: includes/class-wpsitechat-admin.php:409
+#: includes/class-wpsitechat-admin.php:341
+#: includes/class-wpsitechat-admin.php:392
+#: includes/class-wpsitechat-admin.php:411
 msgid "Date"
 msgstr "Дата"
 
-#: includes/class-wpsitechat-admin.php:339
+#: includes/class-wpsitechat-admin.php:341
 msgid "Author"
 msgstr "Автор"
 
-#: includes/class-wpsitechat-admin.php:339
+#: includes/class-wpsitechat-admin.php:341
 msgid "Message"
 msgstr "Сообщение"
 
-#: includes/class-wpsitechat-admin.php:339
-#: includes/class-wpsitechat-admin.php:390
+#: includes/class-wpsitechat-admin.php:341
+#: includes/class-wpsitechat-admin.php:392
 msgid "Reason"
 msgstr "Причина"
 
-#: includes/class-wpsitechat-admin.php:339
+#: includes/class-wpsitechat-admin.php:341
 msgid "Reported by"
 msgstr "Пожаловался"
 
-#: includes/class-wpsitechat-admin.php:339
+#: includes/class-wpsitechat-admin.php:341
 msgid "Actions"
 msgstr "Действия"
 
-#: includes/class-wpsitechat-admin.php:342
+#: includes/class-wpsitechat-admin.php:344
 msgid "No reports."
 msgstr "Жалоб нет."
 
-#: includes/class-wpsitechat-admin.php:345
-#: includes/class-wpsitechat-frontend.php:174
-#: includes/class-wpsitechat-messages.php:460
+#: includes/class-wpsitechat-admin.php:347
+#: includes/class-wpsitechat-frontend.php:176
+#: includes/class-wpsitechat-messages.php:503
 msgid "Message deleted"
 msgstr "Сообщение удалено"
 
-#: includes/class-wpsitechat-admin.php:353
+#: includes/class-wpsitechat-admin.php:355
 msgid "Delete message"
 msgstr "Удалить сообщение"
 
-#: includes/class-wpsitechat-admin.php:356
+#: includes/class-wpsitechat-admin.php:358
 msgid "Dismiss"
 msgstr "Отклонить"
 
-#: includes/class-wpsitechat-admin.php:359
-#: includes/class-wpsitechat-admin.php:387
-#: includes/class-wpsitechat-frontend.php:188
+#: includes/class-wpsitechat-admin.php:361
+#: includes/class-wpsitechat-admin.php:389
+#: includes/class-wpsitechat-frontend.php:190
 msgid "10 minutes"
 msgstr "10 минут"
 
-#: includes/class-wpsitechat-admin.php:360
-#: includes/class-wpsitechat-admin.php:387
-#: includes/class-wpsitechat-frontend.php:189
+#: includes/class-wpsitechat-admin.php:362
+#: includes/class-wpsitechat-admin.php:389
+#: includes/class-wpsitechat-frontend.php:191
 msgid "60 minutes"
 msgstr "60 минут"
 
-#: includes/class-wpsitechat-admin.php:361
-#: includes/class-wpsitechat-admin.php:387
-#: includes/class-wpsitechat-admin.php:396
-#: includes/class-wpsitechat-frontend.php:190
+#: includes/class-wpsitechat-admin.php:363
+#: includes/class-wpsitechat-admin.php:389
+#: includes/class-wpsitechat-admin.php:398
+#: includes/class-wpsitechat-frontend.php:192
 msgid "Forever"
 msgstr "Навсегда"
 
 #. translators: %s: user name.
-#: includes/class-wpsitechat-admin.php:373
+#: includes/class-wpsitechat-admin.php:375
 #, php-format
 msgid "Block: %s"
 msgstr "Блок: %s"
 
-#: includes/class-wpsitechat-admin.php:378
+#: includes/class-wpsitechat-admin.php:380
 msgid "Resolved"
 msgstr "Решено"
 
-#: includes/class-wpsitechat-admin.php:378
+#: includes/class-wpsitechat-admin.php:380
 msgid "Dismissed"
 msgstr "Отклонено"
 
-#: includes/class-wpsitechat-admin.php:387
+#: includes/class-wpsitechat-admin.php:389
 msgid "Login or e-mail"
 msgstr "Логин или e-mail"
 
-#: includes/class-wpsitechat-admin.php:387
-#: includes/class-wpsitechat-frontend.php:191
+#: includes/class-wpsitechat-admin.php:389
+#: includes/class-wpsitechat-frontend.php:193
 msgid "Reason (optional)"
 msgstr "Причина (необязательно)"
 
-#: includes/class-wpsitechat-admin.php:388
-#: includes/class-wpsitechat-frontend.php:187
+#: includes/class-wpsitechat-admin.php:390
+#: includes/class-wpsitechat-frontend.php:189
 msgid "Block in chat"
 msgstr "Заблокировать в чате"
 
-#: includes/class-wpsitechat-admin.php:390
-#: includes/class-wpsitechat-admin.php:409
+#: includes/class-wpsitechat-admin.php:392
+#: includes/class-wpsitechat-admin.php:411
 msgid "User"
 msgstr "Пользователь"
 
-#: includes/class-wpsitechat-admin.php:390
+#: includes/class-wpsitechat-admin.php:392
 msgid "Until"
 msgstr "До"
 
-#: includes/class-wpsitechat-admin.php:390
+#: includes/class-wpsitechat-admin.php:392
 msgid "Blocked by"
 msgstr "Заблокировал"
 
-#: includes/class-wpsitechat-admin.php:393
+#: includes/class-wpsitechat-admin.php:395
 msgid "No active blocks."
 msgstr "Активных блокировок нет."
 
-#: includes/class-wpsitechat-admin.php:397
-#: includes/class-wpsitechat-frontend.php:193
+#: includes/class-wpsitechat-admin.php:399
+#: includes/class-wpsitechat-frontend.php:195
 msgid "Unblock"
 msgstr "Разблокировать"
 
-#: includes/class-wpsitechat-admin.php:403
+#: includes/class-wpsitechat-admin.php:405
 msgid "Blocked"
 msgstr "Заблокирован"
 
-#: includes/class-wpsitechat-admin.php:404
+#: includes/class-wpsitechat-admin.php:406
 msgid "Unblocked"
 msgstr "Разблокирован"
 
-#: includes/class-wpsitechat-admin.php:405
+#: includes/class-wpsitechat-admin.php:407
 msgid "Deleted a message"
 msgstr "Удалил сообщение"
 
-#: includes/class-wpsitechat-admin.php:406
+#: includes/class-wpsitechat-admin.php:408
 msgid "Resolved a report"
 msgstr "Решил жалобу"
 
-#: includes/class-wpsitechat-admin.php:407
+#: includes/class-wpsitechat-admin.php:409
 msgid "Dismissed a report"
 msgstr "Отклонил жалобу"
 
-#: includes/class-wpsitechat-admin.php:409
+#: includes/class-wpsitechat-admin.php:411
 msgid "Moderator"
 msgstr "Модератор"
 
-#: includes/class-wpsitechat-admin.php:409
+#: includes/class-wpsitechat-admin.php:411
 msgid "Action"
 msgstr "Действие"
 
-#: includes/class-wpsitechat-admin.php:409
+#: includes/class-wpsitechat-admin.php:411
 msgid "Details"
 msgstr "Подробности"
 
-#: includes/class-wpsitechat-admin.php:500
+#: includes/class-wpsitechat-admin.php:502
 msgid "Export chats (CSV)"
 msgstr "Экспорт чатов (CSV)"
 
-#: includes/class-wpsitechat-admin.php:502
-#: includes/class-wpsitechat-notify.php:177
+#: includes/class-wpsitechat-admin.php:504
+#: includes/class-wpsitechat-notify.php:180
 msgid "Chat"
 msgstr "Чат"
 
-#: includes/class-wpsitechat-admin.php:502
+#: includes/class-wpsitechat-admin.php:504
 msgid "All chats"
 msgstr "Все чаты"
 
-#: includes/class-wpsitechat-admin.php:519
+#: includes/class-wpsitechat-admin.php:521
 msgid "From"
 msgstr "С"
 
-#: includes/class-wpsitechat-admin.php:519
+#: includes/class-wpsitechat-admin.php:521
 msgid "To"
 msgstr "По"
 
-#: includes/class-wpsitechat-admin.php:520
+#: includes/class-wpsitechat-admin.php:522
 msgid "Download CSV"
 msgstr "Скачать CSV"
 
 #: includes/class-wpsitechat-files.php:61
 #: includes/class-wpsitechat-files.php:116
-#: includes/class-wpsitechat-rest.php:665
+#: includes/class-wpsitechat-rest.php:666
 msgid "The file could not be uploaded."
 msgstr "Не удалось загрузить файл."
 
 #. translators: %s: size in MB.
 #: includes/class-wpsitechat-files.php:82
-#: includes/class-wpsitechat-frontend.php:239
+#: includes/class-wpsitechat-frontend.php:241
 #, php-format
 msgid "The file is too large (maximum %s MB)."
 msgstr "Файл слишком большой (максимум %s МБ)."
 
 #: includes/class-wpsitechat-files.php:93
 #: includes/class-wpsitechat-files.php:98
-#: includes/class-wpsitechat-frontend.php:240
+#: includes/class-wpsitechat-frontend.php:242
 msgid "This file type is not allowed."
 msgstr "Этот тип файлов запрещён."
 
@@ -545,464 +553,486 @@ msgstr "Этот тип файлов запрещён."
 msgid "The image is damaged."
 msgstr "Изображение повреждено."
 
-#: includes/class-wpsitechat-frontend.php:129
+#: includes/class-wpsitechat-frontend.php:131
 msgid "Chats"
 msgstr "Чаты"
 
-#: includes/class-wpsitechat-frontend.php:130
+#: includes/class-wpsitechat-frontend.php:132
 msgid "Open chat"
 msgstr "Открыть чат"
 
-#: includes/class-wpsitechat-frontend.php:131
+#: includes/class-wpsitechat-frontend.php:133
 msgid "Close"
 msgstr "Закрыть"
 
-#: includes/class-wpsitechat-frontend.php:132
+#: includes/class-wpsitechat-frontend.php:134
 msgid "Back"
 msgstr "Назад"
 
-#: includes/class-wpsitechat-frontend.php:133
+#: includes/class-wpsitechat-frontend.php:135
 msgid "Search chats and people…"
 msgstr "Поиск чатов и людей…"
 
-#: includes/class-wpsitechat-frontend.php:134
-#: includes/class-wpsitechat-frontend.php:226
+#: includes/class-wpsitechat-frontend.php:136
+#: includes/class-wpsitechat-frontend.php:228
 msgid "People"
 msgstr "Люди"
 
-#: includes/class-wpsitechat-frontend.php:135
+#: includes/class-wpsitechat-frontend.php:137
 msgid "No chats yet. Find someone to start a conversation."
 msgstr "Чатов пока нет. Найдите собеседника, чтобы начать переписку."
 
-#: includes/class-wpsitechat-frontend.php:136
+#: includes/class-wpsitechat-frontend.php:138
 msgid "Nothing found"
 msgstr "Ничего не найдено"
 
-#: includes/class-wpsitechat-frontend.php:137
+#: includes/class-wpsitechat-frontend.php:139
 msgid "New group"
 msgstr "Новая группа"
 
-#: includes/class-wpsitechat-frontend.php:138
+#: includes/class-wpsitechat-frontend.php:140
 msgid "Group name"
 msgstr "Название группы"
 
-#: includes/class-wpsitechat-frontend.php:139
+#: includes/class-wpsitechat-frontend.php:141
 msgid "Group picture"
 msgstr "Картинка группы"
 
-#: includes/class-wpsitechat-frontend.php:140
+#: includes/class-wpsitechat-frontend.php:142
 msgid "Add members"
 msgstr "Добавить участников"
 
-#: includes/class-wpsitechat-frontend.php:141
+#: includes/class-wpsitechat-frontend.php:143
 msgid "Create"
 msgstr "Создать"
 
-#: includes/class-wpsitechat-frontend.php:142
+#: includes/class-wpsitechat-frontend.php:144
 msgid "Save"
 msgstr "Сохранить"
 
-#: includes/class-wpsitechat-frontend.php:143
+#: includes/class-wpsitechat-frontend.php:145
 msgid "Cancel"
 msgstr "Отмена"
 
-#: includes/class-wpsitechat-frontend.php:144
+#: includes/class-wpsitechat-frontend.php:146
 msgid "Members"
 msgstr "Участники"
 
 #. translators: %d: number of members.
-#: includes/class-wpsitechat-frontend.php:146
+#: includes/class-wpsitechat-frontend.php:148
 #, php-format
 msgid "%d members"
 msgstr "Участников: %d"
 
-#: includes/class-wpsitechat-frontend.php:147
+#: includes/class-wpsitechat-frontend.php:149
 msgid "admin"
 msgstr "админ"
 
-#: includes/class-wpsitechat-frontend.php:148
+#: includes/class-wpsitechat-frontend.php:150
 msgid "online"
 msgstr "в сети"
 
-#: includes/class-wpsitechat-frontend.php:149
+#: includes/class-wpsitechat-frontend.php:151
 msgid "offline"
 msgstr "не в сети"
 
-#: includes/class-wpsitechat-frontend.php:150
+#: includes/class-wpsitechat-frontend.php:152
 msgid "typing…"
 msgstr "печатает…"
 
 #. translators: %s: names.
-#: includes/class-wpsitechat-frontend.php:152
+#: includes/class-wpsitechat-frontend.php:154
 #, php-format
 msgid "%s is typing…"
 msgstr "%s печатает…"
 
-#: includes/class-wpsitechat-frontend.php:153
+#: includes/class-wpsitechat-frontend.php:155
 msgid "Chat info"
 msgstr "Информация о чате"
 
-#: includes/class-wpsitechat-frontend.php:154
+#: includes/class-wpsitechat-frontend.php:156
 msgid "Rename"
 msgstr "Переименовать"
 
-#: includes/class-wpsitechat-frontend.php:155
+#: includes/class-wpsitechat-frontend.php:157
 msgid "Remove"
 msgstr "Удалить"
 
-#: includes/class-wpsitechat-frontend.php:156
+#: includes/class-wpsitechat-frontend.php:158
 msgid "Leave chat"
 msgstr "Покинуть чат"
 
-#: includes/class-wpsitechat-frontend.php:157
+#: includes/class-wpsitechat-frontend.php:159
 msgid "Delete chat"
 msgstr "Удалить чат"
 
-#: includes/class-wpsitechat-frontend.php:158
+#: includes/class-wpsitechat-frontend.php:160
 msgid "Leave this chat?"
 msgstr "Покинуть этот чат?"
 
-#: includes/class-wpsitechat-frontend.php:159
+#: includes/class-wpsitechat-frontend.php:161
 msgid "Delete this chat for everyone?"
 msgstr "Удалить этот чат для всех?"
 
-#: includes/class-wpsitechat-frontend.php:160
+#: includes/class-wpsitechat-frontend.php:162
 msgid "The general chat of all site members. You cannot leave it."
 msgstr "Общий чат всех участников сайта. Покинуть его нельзя."
 
-#: includes/class-wpsitechat-frontend.php:161
+#: includes/class-wpsitechat-frontend.php:163
 msgid "Write a message…"
 msgstr "Напишите сообщение…"
 
-#: includes/class-wpsitechat-frontend.php:162
+#: includes/class-wpsitechat-frontend.php:164
 msgid "Send"
 msgstr "Отправить"
 
-#: includes/class-wpsitechat-frontend.php:163
+#: includes/class-wpsitechat-frontend.php:165
 msgid "Attach file"
 msgstr "Прикрепить файл"
 
-#: includes/class-wpsitechat-frontend.php:164
+#: includes/class-wpsitechat-frontend.php:166
 msgid "Emoji"
 msgstr "Эмодзи"
 
-#: includes/class-wpsitechat-frontend.php:166
+#: includes/class-wpsitechat-frontend.php:168
 msgid "Bold"
 msgstr "Жирный"
 
-#: includes/class-wpsitechat-frontend.php:167
+#: includes/class-wpsitechat-frontend.php:169
 msgid "Italic"
 msgstr "Курсив"
 
-#: includes/class-wpsitechat-frontend.php:168
+#: includes/class-wpsitechat-frontend.php:170
 msgid "Underline"
 msgstr "Подчёркнутый"
 
-#: includes/class-wpsitechat-frontend.php:169
+#: includes/class-wpsitechat-frontend.php:171
 msgid "Loading history…"
 msgstr "Загрузка истории…"
 
-#: includes/class-wpsitechat-frontend.php:170
+#: includes/class-wpsitechat-frontend.php:172
 msgid "This is the beginning of the conversation."
 msgstr "Это начало переписки."
 
-#: includes/class-wpsitechat-frontend.php:171
+#: includes/class-wpsitechat-frontend.php:173
 msgid "Today"
 msgstr "Сегодня"
 
-#: includes/class-wpsitechat-frontend.php:172
+#: includes/class-wpsitechat-frontend.php:174
 msgid "Yesterday"
 msgstr "Вчера"
 
-#: includes/class-wpsitechat-frontend.php:173
+#: includes/class-wpsitechat-frontend.php:175
 msgid "edited"
 msgstr "изменено"
 
-#: includes/class-wpsitechat-frontend.php:175
+#: includes/class-wpsitechat-frontend.php:177
 msgid "Sent"
 msgstr "Отправлено"
 
-#: includes/class-wpsitechat-frontend.php:176
+#: includes/class-wpsitechat-frontend.php:178
 msgid "Read"
 msgstr "Прочитано"
 
-#: includes/class-wpsitechat-frontend.php:177
+#: includes/class-wpsitechat-frontend.php:179
 msgid "Edit"
 msgstr "Изменить"
 
-#: includes/class-wpsitechat-frontend.php:178
+#: includes/class-wpsitechat-frontend.php:180
 msgid "Editing message"
 msgstr "Редактирование сообщения"
 
-#: includes/class-wpsitechat-frontend.php:179
+#: includes/class-wpsitechat-frontend.php:181
 msgid "Delete"
 msgstr "Удалить"
 
-#: includes/class-wpsitechat-frontend.php:180
+#: includes/class-wpsitechat-frontend.php:182
 msgid "Delete this message?"
 msgstr "Удалить это сообщение?"
 
-#: includes/class-wpsitechat-frontend.php:181
+#: includes/class-wpsitechat-frontend.php:183
 msgid "Copy text"
 msgstr "Копировать текст"
 
-#: includes/class-wpsitechat-frontend.php:182
+#: includes/class-wpsitechat-frontend.php:184
 msgid "Report"
 msgstr "Пожаловаться"
 
-#: includes/class-wpsitechat-frontend.php:183
+#: includes/class-wpsitechat-frontend.php:185
 msgid "What is wrong with this message?"
 msgstr "Что не так с этим сообщением?"
 
-#: includes/class-wpsitechat-frontend.php:184
+#: includes/class-wpsitechat-frontend.php:186
 msgid "Thank you! Moderators will review the report."
 msgstr "Спасибо! Модераторы рассмотрят жалобу."
 
-#: includes/class-wpsitechat-frontend.php:185
+#: includes/class-wpsitechat-frontend.php:187
 msgid "Spam"
 msgstr "Спам"
 
-#: includes/class-wpsitechat-frontend.php:185
+#: includes/class-wpsitechat-frontend.php:187
 msgid "Insults"
 msgstr "Оскорбления"
 
-#: includes/class-wpsitechat-frontend.php:185
+#: includes/class-wpsitechat-frontend.php:187
 msgid "Inappropriate content"
 msgstr "Неприемлемый контент"
 
-#: includes/class-wpsitechat-frontend.php:185
+#: includes/class-wpsitechat-frontend.php:187
 msgid "Fraud"
 msgstr "Мошенничество"
 
-#: includes/class-wpsitechat-frontend.php:186
+#: includes/class-wpsitechat-frontend.php:188
 msgid "Other reason…"
 msgstr "Другая причина…"
 
-#: includes/class-wpsitechat-frontend.php:192
+#: includes/class-wpsitechat-frontend.php:194
 msgid "The user is blocked in the chat."
 msgstr "Пользователь заблокирован в чате."
 
 #. translators: %s: time left.
-#: includes/class-wpsitechat-frontend.php:195
+#: includes/class-wpsitechat-frontend.php:197
 #, php-format
 msgid "You are blocked in the chat. Time left: %s"
 msgstr "Вы заблокированы в чате. Осталось: %s"
 
-#: includes/class-wpsitechat-frontend.php:196
+#: includes/class-wpsitechat-frontend.php:198
 #: includes/class-wpsitechat-moderation.php:84
 msgid "You are blocked in the chat permanently."
 msgstr "Вы заблокированы в чате навсегда."
 
-#: includes/class-wpsitechat-frontend.php:197
+#: includes/class-wpsitechat-frontend.php:199
 msgid "Block user"
 msgstr "Заблокировать пользователя"
 
-#: includes/class-wpsitechat-frontend.php:198
+#: includes/class-wpsitechat-frontend.php:200
 msgid "Unblock user"
 msgstr "Разблокировать пользователя"
 
-#: includes/class-wpsitechat-frontend.php:199
+#: includes/class-wpsitechat-frontend.php:201
 msgid "Block this user? Your direct chat will be hidden and you will not get notifications from them."
 msgstr "Заблокировать этого пользователя? Личный чат с ним будет скрыт, уведомления от него приходить не будут."
 
-#: includes/class-wpsitechat-frontend.php:200
+#: includes/class-wpsitechat-frontend.php:202
 msgid "Blocked users"
 msgstr "Заблокированные пользователи"
 
-#: includes/class-wpsitechat-frontend.php:201
+#: includes/class-wpsitechat-frontend.php:203
 msgid "Nobody is blocked."
 msgstr "Никто не заблокирован."
 
-#: includes/class-wpsitechat-frontend.php:202
+#: includes/class-wpsitechat-frontend.php:204
 msgid "Message from a blocked user"
 msgstr "Сообщение от заблокированного пользователя"
 
-#: includes/class-wpsitechat-frontend.php:203
+#: includes/class-wpsitechat-frontend.php:205
 msgid "Write a message"
 msgstr "Написать сообщение"
 
-#: includes/class-wpsitechat-frontend.php:205
+#: includes/class-wpsitechat-frontend.php:207
 msgid "Theme"
 msgstr "Тема"
 
-#: includes/class-wpsitechat-frontend.php:206
+#: includes/class-wpsitechat-frontend.php:208
 msgid "Sound for new messages"
 msgstr "Звук новых сообщений"
 
-#: includes/class-wpsitechat-frontend.php:207
+#: includes/class-wpsitechat-frontend.php:209
 msgid "Theme animations"
 msgstr "Анимации темы"
 
-#: includes/class-wpsitechat-frontend.php:208
+#: includes/class-wpsitechat-frontend.php:210
 msgid "Browser notifications"
 msgstr "Уведомления в браузере"
 
-#: includes/class-wpsitechat-frontend.php:209
+#: includes/class-wpsitechat-frontend.php:211
 msgid "E-mail when I am offline"
 msgstr "E-mail, когда я не в сети"
 
-#: includes/class-wpsitechat-frontend.php:211
+#: includes/class-wpsitechat-frontend.php:213
 msgid "Light"
 msgstr "Светлая"
 
-#: includes/class-wpsitechat-frontend.php:212
+#: includes/class-wpsitechat-frontend.php:214
 msgid "Dark"
 msgstr "Тёмная"
 
-#: includes/class-wpsitechat-frontend.php:213
+#: includes/class-wpsitechat-frontend.php:215
 msgid "Ocean"
 msgstr "Океан"
 
-#: includes/class-wpsitechat-frontend.php:214
+#: includes/class-wpsitechat-frontend.php:216
 msgid "Forest"
 msgstr "Лес"
 
-#: includes/class-wpsitechat-frontend.php:215
+#: includes/class-wpsitechat-frontend.php:217
 msgid "Sunset"
 msgstr "Закат"
 
-#: includes/class-wpsitechat-frontend.php:216
+#: includes/class-wpsitechat-frontend.php:218
 msgid "Aurora"
 msgstr "Северное сияние"
 
-#: includes/class-wpsitechat-frontend.php:217
+#: includes/class-wpsitechat-frontend.php:219
 msgid "Neon"
 msgstr "Неон"
 
-#: includes/class-wpsitechat-frontend.php:218
+#: includes/class-wpsitechat-frontend.php:220
 msgid "Matrix"
 msgstr "Матрица"
 
-#: includes/class-wpsitechat-frontend.php:219
+#: includes/class-wpsitechat-frontend.php:221
 msgid "Space"
 msgstr "Космос"
 
-#: includes/class-wpsitechat-frontend.php:220
+#: includes/class-wpsitechat-frontend.php:222
 msgid "Fireflies"
 msgstr "Светлячки"
 
-#: includes/class-wpsitechat-frontend.php:222
+#: includes/class-wpsitechat-frontend.php:224
 msgid "Search emoji"
 msgstr "Поиск эмодзи"
 
-#: includes/class-wpsitechat-frontend.php:224
+#: includes/class-wpsitechat-frontend.php:226
 msgid "Frequently used"
 msgstr "Часто используемые"
 
-#: includes/class-wpsitechat-frontend.php:225
+#: includes/class-wpsitechat-frontend.php:227
 msgid "Smileys"
 msgstr "Смайлы"
 
-#: includes/class-wpsitechat-frontend.php:227
+#: includes/class-wpsitechat-frontend.php:229
 msgid "Animals & nature"
 msgstr "Животные и природа"
 
-#: includes/class-wpsitechat-frontend.php:228
+#: includes/class-wpsitechat-frontend.php:230
 msgid "Food & drink"
 msgstr "Еда и напитки"
 
-#: includes/class-wpsitechat-frontend.php:229
+#: includes/class-wpsitechat-frontend.php:231
 msgid "Travel & places"
 msgstr "Путешествия и места"
 
-#: includes/class-wpsitechat-frontend.php:230
+#: includes/class-wpsitechat-frontend.php:232
 msgid "Activities"
 msgstr "Занятия"
 
-#: includes/class-wpsitechat-frontend.php:231
+#: includes/class-wpsitechat-frontend.php:233
 msgid "Objects"
 msgstr "Предметы"
 
-#: includes/class-wpsitechat-frontend.php:232
+#: includes/class-wpsitechat-frontend.php:234
 msgid "Symbols"
 msgstr "Символы"
 
-#: includes/class-wpsitechat-frontend.php:233
+#: includes/class-wpsitechat-frontend.php:235
 msgid "Flags"
 msgstr "Флаги"
 
-#: includes/class-wpsitechat-frontend.php:235
+#: includes/class-wpsitechat-frontend.php:237
 msgid "Sticker"
 msgstr "Стикер"
 
-#: includes/class-wpsitechat-frontend.php:236
+#: includes/class-wpsitechat-frontend.php:238
 msgid "File"
 msgstr "Файл"
 
-#: includes/class-wpsitechat-frontend.php:237
+#: includes/class-wpsitechat-frontend.php:239
 msgid "Uploading…"
 msgstr "Загрузка…"
 
-#: includes/class-wpsitechat-frontend.php:241
+#: includes/class-wpsitechat-frontend.php:243
 msgid "Something went wrong. Please try again."
 msgstr "Что-то пошло не так. Попробуйте ещё раз."
 
-#: includes/class-wpsitechat-frontend.php:242
+#: includes/class-wpsitechat-frontend.php:244
 msgid "No connection. Retrying…"
 msgstr "Нет соединения. Повторяем…"
 
 #. translators: %d: maximum length.
-#: includes/class-wpsitechat-frontend.php:244
-#: includes/class-wpsitechat-messages.php:109
+#: includes/class-wpsitechat-frontend.php:246
+#: includes/class-wpsitechat-messages.php:148
 #, php-format
 msgid "The message is too long (maximum %d characters)."
 msgstr "Сообщение слишком длинное (максимум %d символов)."
 
-#: includes/class-wpsitechat-frontend.php:245
+#: includes/class-wpsitechat-frontend.php:247
 msgid "New message"
 msgstr "Новое сообщение"
 
-#: includes/class-wpsitechat-frontend.php:246
+#: includes/class-wpsitechat-frontend.php:248
 msgid "You"
 msgstr "Вы"
 
 #. translators: %1$s: actor name, %2$s: target user name, %3$s: chat title.
-#: includes/class-wpsitechat-frontend.php:248
+#: includes/class-wpsitechat-frontend.php:250
 #, php-format
 msgid "%1$s created the group «%3$s»"
 msgstr "%1$s создал(а) группу «%3$s»"
 
 #. translators: %1$s: actor name, %2$s: target user name, %3$s: chat title.
-#: includes/class-wpsitechat-frontend.php:250
+#: includes/class-wpsitechat-frontend.php:252
 #, php-format
 msgid "%1$s added %2$s"
 msgstr "%1$s добавил(а) %2$s"
 
 #. translators: %1$s: actor name, %2$s: target user name, %3$s: chat title.
-#: includes/class-wpsitechat-frontend.php:252
+#: includes/class-wpsitechat-frontend.php:254
 #, php-format
 msgid "%1$s removed %2$s"
 msgstr "%1$s удалил(а) %2$s"
 
 #. translators: %1$s: actor name, %2$s: target user name, %3$s: chat title.
-#: includes/class-wpsitechat-frontend.php:254
+#: includes/class-wpsitechat-frontend.php:256
 #, php-format
 msgid "%1$s left the chat"
 msgstr "%1$s покинул(а) чат"
 
 #. translators: %1$s: actor name, %2$s: target user name, %3$s: chat title.
-#: includes/class-wpsitechat-frontend.php:256
+#: includes/class-wpsitechat-frontend.php:258
 #, php-format
 msgid "%1$s renamed the chat to «%3$s»"
 msgstr "%1$s переименовал(а) чат в «%3$s»"
 
-#: includes/class-wpsitechat-frontend.php:257
+#: includes/class-wpsitechat-frontend.php:259
 msgid "moderator"
 msgstr "модератор"
 
-#: includes/class-wpsitechat-frontend.php:258
+#: includes/class-wpsitechat-frontend.php:260
 msgid "New messages"
 msgstr "Новые сообщения"
 
-#: includes/class-wpsitechat-frontend.php:324
+#: includes/class-wpsitechat-frontend.php:261
+msgid "Reply"
+msgstr "Ответить"
+
+#. translators: %s: user name.
+#: includes/class-wpsitechat-frontend.php:263
+#, php-format
+msgid "Reply to %s"
+msgstr "Ответ для %s"
+
+#: includes/class-wpsitechat-frontend.php:264
+msgid "The original message is not loaded."
+msgstr "Исходное сообщение не загружено."
+
+#: includes/class-wpsitechat-frontend.php:265
+msgid "Full screen"
+msgstr "Во весь экран"
+
+#: includes/class-wpsitechat-frontend.php:266
+msgid "Exit full screen"
+msgstr "Выйти из полноэкранного режима"
+
+#: includes/class-wpsitechat-frontend.php:332
 #: includes/class-wpsitechat-rest.php:74
 msgid "The chat is not available for your account."
 msgstr "Чат недоступен для вашей учётной записи."
 
 #: includes/class-wpsitechat-messages.php:39
 #: includes/class-wpsitechat-rest.php:116
-#: includes/class-wpsitechat-rest.php:588
-#: includes/class-wpsitechat-rest.php:658
+#: includes/class-wpsitechat-rest.php:589
+#: includes/class-wpsitechat-rest.php:659
 msgid "You are not a member of this chat."
 msgstr "Вы не участник этого чата."
 
@@ -1015,45 +1045,45 @@ msgstr "Вы не можете написать этому пользовате�
 msgid "Too many messages. Please wait a little."
 msgstr "Слишком много сообщений. Подождите немного."
 
-#: includes/class-wpsitechat-messages.php:62
+#: includes/class-wpsitechat-messages.php:63
 msgid "This sticker is not available."
 msgstr "Этот стикер недоступен."
 
-#: includes/class-wpsitechat-messages.php:76
+#: includes/class-wpsitechat-messages.php:80
 #: includes/class-wpsitechat-rest.php:278
 #: includes/class-wpsitechat-rest.php:355
 msgid "The attachment is not available."
 msgstr "Вложение недоступно."
 
-#: includes/class-wpsitechat-messages.php:104
+#: includes/class-wpsitechat-messages.php:143
 msgid "The message is empty."
 msgstr "Сообщение пустое."
 
 #. translators: %s: domain.
-#: includes/class-wpsitechat-messages.php:114
-#: includes/class-wpsitechat-rest.php:774
+#: includes/class-wpsitechat-messages.php:153
+#: includes/class-wpsitechat-rest.php:775
 #, php-format
 msgid "Links to %s are not allowed."
 msgstr "Ссылки на %s запрещены."
 
-#: includes/class-wpsitechat-messages.php:258
+#: includes/class-wpsitechat-messages.php:297
 msgid "You cannot edit this message."
 msgstr "Вы не можете изменить это сообщение."
 
-#: includes/class-wpsitechat-messages.php:262
+#: includes/class-wpsitechat-messages.php:301
 msgid "The time to edit this message has expired."
 msgstr "Время на редактирование истекло."
 
-#: includes/class-wpsitechat-messages.php:309
+#: includes/class-wpsitechat-messages.php:348
 msgid "You cannot delete this message."
 msgstr "Вы не можете удалить это сообщение."
 
-#: includes/class-wpsitechat-messages.php:463
+#: includes/class-wpsitechat-messages.php:506
 msgid "[Sticker]"
 msgstr "[Стикер]"
 
 #. translators: %s: file name.
-#: includes/class-wpsitechat-messages.php:473
+#: includes/class-wpsitechat-messages.php:516
 #, php-format
 msgid "[File] %s"
 msgstr "[Файл] %s"
@@ -1070,6 +1100,7 @@ msgstr "Неизвестный срок блокировки."
 
 #: includes/class-wpsitechat-moderation.php:123
 #: includes/class-wpsitechat-moderation.php:126
+#: includes/class-wpsitechat-rest.php:814
 msgid "This user cannot be blocked."
 msgstr "Этого пользователя нельзя заблокировать."
 
@@ -1086,30 +1117,30 @@ msgid "Too many reports. Please wait a little."
 msgstr "Слишком много жалоб. Подождите немного."
 
 #. translators: 1: chat name, 2: number of messages.
-#: includes/class-wpsitechat-notify.php:111
+#: includes/class-wpsitechat-notify.php:114
 #, php-format
 msgid "%1$s: %2$d new"
 msgstr "%1$s: новых — %2$d"
 
 #. translators: 1: site name, 2: number of messages.
-#: includes/class-wpsitechat-notify.php:122
+#: includes/class-wpsitechat-notify.php:125
 #, php-format
 msgid "[%1$s] You have %2$d unread chat messages"
 msgstr "[%1$s] У вас непрочитанных сообщений в чате: %2$d"
 
 #. translators: %s: user name.
-#: includes/class-wpsitechat-notify.php:125
+#: includes/class-wpsitechat-notify.php:128
 #, php-format
 msgid "Hello, %s!"
 msgstr "Здравствуйте, %s!"
 
 #. translators: %s: user name.
-#: includes/class-wpsitechat-notify.php:125
+#: includes/class-wpsitechat-notify.php:128
 msgid "Open the chat:"
 msgstr "Открыть чат:"
 
 #. translators: %s: user name.
-#: includes/class-wpsitechat-notify.php:125
+#: includes/class-wpsitechat-notify.php:128
 msgid "You can turn off these e-mails in the chat settings."
 msgstr "Отключить эти письма можно в настройках чата."
 
@@ -1135,9 +1166,9 @@ msgstr "Неизвестная тема."
 
 #: includes/class-wpsitechat-rest.php:213
 #: includes/class-wpsitechat-rest.php:269
-#: includes/class-wpsitechat-rest.php:668
-#: includes/class-wpsitechat-rest.php:687
-#: includes/class-wpsitechat-rest.php:765
+#: includes/class-wpsitechat-rest.php:669
+#: includes/class-wpsitechat-rest.php:688
+#: includes/class-wpsitechat-rest.php:766
 msgid "Too many requests."
 msgstr "Слишком много запросов."
 
@@ -1148,7 +1179,7 @@ msgstr "Введите название чата."
 
 #: includes/class-wpsitechat-rest.php:285
 #: includes/class-wpsitechat-rest.php:454
-#: includes/class-wpsitechat-rest.php:729
+#: includes/class-wpsitechat-rest.php:730
 msgid "User not found."
 msgstr "Пользователь не найден."
 
@@ -1171,23 +1202,23 @@ msgstr "Нельзя покинуть чат SD-ON или быть удалён�
 msgid "Direct chats have no members to manage."
 msgstr "В личных чатах нет участников для управления."
 
-#: includes/class-wpsitechat-rest.php:585
+#: includes/class-wpsitechat-rest.php:586
 msgid "Message not found."
 msgstr "Сообщение не найдено."
 
-#: includes/class-wpsitechat-rest.php:762
+#: includes/class-wpsitechat-rest.php:763
 msgid "Link previews are disabled."
 msgstr "Превью ссылок отключены."
 
-#: includes/class-wpsitechat-rest.php:769
+#: includes/class-wpsitechat-rest.php:770
 msgid "Invalid URL."
 msgstr "Некорректный URL."
 
-#: includes/class-wpsitechat-settings.php:120
+#: includes/class-wpsitechat-settings.php:122
 msgid "To join the chat, you need to register"
 msgstr "Чтобы присоединиться к чату, нужно зарегистрироваться"
 
-#: includes/class-wpsitechat-settings.php:130
+#: includes/class-wpsitechat-settings.php:132
 msgid "Log in / Register"
 msgstr "Войти / Зарегистрироваться"
 

@@ -3,7 +3,7 @@
  * Plugin Name:       SD-ON Chat
  * Plugin URI:        https://nookbat.ru/sdon/
  * Description:       Real-time chat for registered users: direct messages, group rooms and the global SD-ON chat, moderation, emoji, animated stickers, link previews and 10 themes.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Горшков Сергей Владимирович
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPSITECHAT_VERSION', '0.1.0' );
+define( 'WPSITECHAT_VERSION', '0.1.1' );
 define( 'WPSITECHAT_FILE', __FILE__ );
 define( 'WPSITECHAT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPSITECHAT_URL', plugin_dir_url( __FILE__ ) );

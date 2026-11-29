@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,13 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.1.1 =
+* Reply to messages (quote, jump to the original).
+* Full screen button.
+* Widget offset from the bottom and from the side.
+* Theme animations follow the user setting even when the OS asks to reduce motion.
+* Fixes: unlimited message length, e-mail digests for users who were online, sticker player cleanup, CSV escaping, unmute rights.
 
 = 0.1.0 =
 * First release.
