@@ -62,10 +62,16 @@ class WPSiteChat_Messages {
 			if ( ! WPSiteChat_Stickers::is_available( $sticker ) ) {
 				return new WP_Error( 'wpsitechat_sticker', __( 'This sticker is not available.', 'sd-on-chat' ), array( 'status' => 400 ) );
 			}
-			return self::insert( $cid, $user_id, 'sticker', '', array(
+			return self::insert(
+				$cid,
+				$user_id,
+				'sticker',
+				'',
+				array(
 					'sticker'  => $sticker,
 					'reply_to' => $reply,
-				) );
+				)
+			);
 		}
 
 		$check = self::check_body( $body, $file_id > 0 );
