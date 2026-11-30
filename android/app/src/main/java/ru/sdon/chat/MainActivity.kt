@@ -71,16 +71,20 @@ class MainActivity : Activity() {
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val u = request.url
-            if (isSite(u)) {
-                val path = u.path ?: ""
-                // Only the chat and the login screens stay inside the app; the rest of the site opens in the browser.
-                val inside = u.getQueryParameter("sdon_app") != null || u.getQueryParameter("wpsitechat_file") != null ||
-                    path.endsWith("wp-login.php") ||
-                    path.contains("/wp-admin/admin-ajax.php") || path.contains("/wp-json/")
-                if (inside) return false
+            if (u.scheme != "https" && u.scheme != "http") {
+                openExternal(u)
+                return true
             }
-            openExternal(u)
-            return true
+            if (isSite(u) && (u.getQueryParameter("sdon_app") != null || u.getQueryParameter("wpsitechat_file") != null)) {
+                return false
+            }
+            // Links tapped in the chat open in the browser; redirects and login pages (any login URL or provider) stay inside.
+            val fromChat = view.url?.let { Uri.parse(it).getQueryParameter("sdon_app") != null } == true
+            if (fromChat && request.hasGesture()) {
+                openExternal(u)
+                return true
+            }
+            return false
         }
 
         override fun onPageFinished(view: WebView, url: String) {
