@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.6
+Stable tag: 0.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,10 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.1.7 =
+* Fix: the app page without chat access can scroll down to Log out on short screens.
+* Android app 1.0.1: custom login pages and redirects stay inside the app; downloads with the same file name no longer fail.
 
 = 0.1.6 =
 * Fix: long text in a reply quote no longer runs outside the message bubble.
