@@ -1,0 +1,207 @@
+package ru.sdon.chat
+
+import android.app.Activity
+import android.app.DownloadManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.URLUtil
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+
+class MainActivity : Activity() {
+
+    private lateinit var web: WebView
+    private lateinit var splash: View
+    private lateinit var error: View
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val site: Uri = Uri.parse(BuildConfig.SITE_URL)
+    private val appUrl: String = BuildConfig.SITE_URL.trimEnd('/') + "/?sdon_app=1"
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        setContentView(R.layout.activity_main)
+        web = findViewById(R.id.web)
+        splash = findViewById(R.id.splash)
+        error = findViewById(R.id.error)
+        findViewById<View>(R.id.retry).setOnClickListener {
+            error.visibility = View.GONE
+            splash.visibility = View.VISIBLE
+            if (web.url.isNullOrEmpty() || web.url == "about:blank") web.loadUrl(appUrl) else web.reload()
+        }
+
+        CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            setAcceptThirdPartyCookies(web, false)
+        }
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = false
+            setSupportMultipleWindows(false)
+            userAgentString = "$userAgentString SDONChatApp/${BuildConfig.VERSION_NAME}"
+        }
+        web.webViewClient = Client()
+        web.webChromeClient = Chrome()
+        web.setDownloadListener { url, ua, disposition, mime, _ -> download(url, ua, disposition, mime) }
+
+        if (state != null && web.restoreState(state) != null) {
+            splash.visibility = View.GONE
+        } else {
+            web.loadUrl(intent?.data?.takeIf { isSite(it) }?.toString() ?: appUrl)
+        }
+    }
+
+    private fun isSite(u: Uri): Boolean =
+        u.host.equals(site.host, ignoreCase = true) && (u.scheme == "https" || u.scheme == site.scheme)
+
+    private inner class Client : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val u = request.url
+            if (isSite(u)) {
+                val path = u.path ?: ""
+                // Only the chat and the login screens stay inside the app; the rest of the site opens in the browser.
+                val inside = u.getQueryParameter("sdon_app") != null || u.getQueryParameter("wpsitechat_file") != null ||
+                    path.endsWith("wp-login.php") ||
+                    path.contains("/wp-admin/admin-ajax.php") || path.contains("/wp-json/")
+                if (inside) return false
+            }
+            openExternal(u)
+            return true
+        }
+
+        override fun onPageFinished(view: WebView, url: String) {
+            if (url.contains("wp-login.php")) {
+                view.evaluateJavascript(
+                    "(function(){var r=document.getElementById('rememberme');if(r){r.checked=true;}})()",
+                    null
+                )
+            }
+            if (error.visibility != View.VISIBLE) splash.visibility = View.GONE
+            CookieManager.getInstance().flush()
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, err: WebResourceError) {
+            if (request.isForMainFrame) {
+                splash.visibility = View.GONE
+                error.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private inner class Chrome : WebChromeClient() {
+        override fun onShowFileChooser(
+            view: WebView,
+            callback: ValueCallback<Array<Uri>>,
+            params: FileChooserParams
+        ): Boolean {
+            fileCallback?.onReceiveValue(null)
+            fileCallback = callback
+            return try {
+                @Suppress("DEPRECATION")
+                startActivityForResult(params.createIntent(), REQ_FILE)
+                true
+            } catch (e: ActivityNotFoundException) {
+                fileCallback = null
+                false
+            }
+        }
+    }
+
+    @Deprecated("Activity result API is not used to keep the app dependency free")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_FILE) {
+            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            fileCallback = null
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private fun openExternal(u: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, u))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun download(url: String, ua: String, disposition: String?, mime: String?) {
+        val uri = Uri.parse(url)
+        if (!isSite(uri)) {
+            openExternal(uri)
+            return
+        }
+        val name = URLUtil.guessFileName(url, disposition, mime)
+        val req = DownloadManager.Request(uri)
+            .setMimeType(mime)
+            .addRequestHeader("User-Agent", ua)
+            .setTitle(name)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        CookieManager.getInstance().getCookie(url)?.let { req.addRequestHeader("Cookie", it) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+        } else {
+            req.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, name)
+        }
+        (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+        Toast.makeText(this, R.string.downloading, Toast.LENGTH_SHORT).show()
+    }
+
+    @Deprecated("Kept for API levels without OnBackInvokedCallback")
+    override fun onBackPressed() {
+        web.evaluateJavascript("(window.WPSiteChatBack&&window.WPSiteChatBack())?1:0") { handled ->
+            if (handled == "1") return@evaluateJavascript
+            if (web.canGoBack()) {
+                web.goBack()
+            } else {
+                @Suppress("DEPRECATION")
+                super.onBackPressed()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.data?.takeIf { isSite(it) }?.let { web.loadUrl(it.toString()) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+    }
+
+    override fun onPause() {
+        web.onPause()
+        CookieManager.getInstance().flush()
+        super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val REQ_FILE = 1001
+    }
+}

@@ -1245,3 +1245,6 @@ msgstr "Праздник и погода"
 #: includes/class-wpsitechat-stickers.php:33
 msgid "Reactions"
 msgstr "Реакции"
+
+msgid "Log out"
+msgstr "Выйти"

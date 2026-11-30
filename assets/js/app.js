@@ -1821,6 +1821,11 @@
 		parts.push( toggle( 'email', t( 'email_notify' ) ) );
 		var blockedBox = el( 'div', { class: 'wpsc-blocked-list', text: '…' } );
 		parts.push( el( 'div', { class: 'wpsc-label', text: t( 'blocked_users' ) } ), blockedBox );
+		if ( C.cfg.app && C.cfg.logout ) {
+			parts.push( button( t( 'logout' ), function () {
+				window.location.href = C.cfg.logout;
+			} ) );
+		}
 		this.dialog( t( 'settings' ), parts );
 		C.api( 'GET', 'blocks' ).then( function ( users ) {
 			blockedBox.textContent = users.length ? '' : t( 'no_blocked' );
@@ -2037,6 +2042,30 @@
 	};
 
 	/* ------------------------------------------------------------------ Boot */
+
+	View.prototype.handleBack = function () {
+		if ( ! this.overlay.hidden ) {
+			this.closeDialog();
+		} else if ( this.menu ) {
+			this.closeMenu();
+		} else if ( ! this.popover.hidden ) {
+			this.popover.hidden = true;
+		} else if ( this.editing ) {
+			this.stopEdit();
+		} else if ( this.replyTo ) {
+			this.stopReply();
+		} else if ( this.root.classList.contains( 'wpsc-compact' ) && this.root.classList.contains( 'wpsc-has-conv' ) ) {
+			this.closeConv();
+		} else {
+			return false;
+		}
+		return true;
+	};
+
+	window.WPSiteChatBack = function () {
+		var r = document.querySelector( '.wpsc-mode-app' ) || document.querySelector( '.wpsc-root[data-mode]' );
+		return !! ( r && r._wpsc && r._wpsc.handleBack() );
+	};
 
 	function boot() {
 		var roots = document.querySelectorAll( '.wpsc-root[data-mode]' );

@@ -27,6 +27,13 @@ class WPSiteChat_Frontend {
 	private static $enqueued = false;
 
 	/**
+	 * Rendering the mobile app page.
+	 *
+	 * @var bool
+	 */
+	private static $app = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -35,6 +42,64 @@ class WPSiteChat_Frontend {
 		add_action( 'wp_head', array( __CLASS__, 'admin_bar_css' ) );
 		add_action( 'admin_head', array( __CLASS__, 'admin_bar_css' ) );
 		add_shortcode( 'wpsite_chat', array( __CLASS__, 'shortcode' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'app_page' ), 0 );
+	}
+
+	/**
+	 * Full-screen chat page for the mobile app: /?sdon_app=1.
+	 */
+	public static function app_page() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page switch.
+		if ( empty( $_GET['sdon_app'] ) ) {
+			return;
+		}
+		nocache_headers();
+		$url = self::app_url();
+		if ( ! is_user_logged_in() ) {
+			wp_safe_redirect( wp_login_url( $url ) );
+			exit;
+		}
+		self::$app = true;
+		self::register();
+		$allowed = WPSiteChat_Access::can_chat();
+		if ( $allowed ) {
+			self::enqueue();
+		} else {
+			wp_enqueue_style( 'wpsitechat' );
+		}
+		?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
+		<?php wp_print_styles( 'wpsitechat' ); ?>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0f1d2f}.wpsc-mode-app{height:100vh!important;height:100dvh!important}.wpsc-app-out{display:block;margin:16px auto;text-align:center;color:#94a3b8}</style>
+</head>
+<body class="wpsc-app-body">
+		<?php
+		if ( $allowed ) {
+			echo '<div class="wpsc-root wpsc-mode-inline wpsc-mode-app" data-mode="inline" data-theme-force="" data-chat="0"></div>';
+			wp_print_scripts( 'wpsitechat-app' );
+		} else {
+			echo self::guest_screen( 420, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			echo '<a class="wpsc-app-out" href="' . esc_url( wp_logout_url( $url ) ) . '">' . esc_html__( 'Log out', 'sd-on-chat' ) . '</a>';
+		}
+		?>
+</body>
+</html>
+		<?php
+		exit;
+	}
+
+	/**
+	 * Address of the app page.
+	 *
+	 * @return string
+	 */
+	public static function app_url() {
+		return add_query_arg( 'sdon_app', '1', home_url( '/' ) );
 	}
 
 	/**
@@ -90,6 +155,8 @@ class WPSiteChat_Frontend {
 		$s = WPSiteChat_Settings::all();
 		return array(
 			'rest'      => esc_url_raw( rest_url( WPSiteChat_REST::NS . '/' ) ),
+			'app'       => self::$app,
+			'logout'    => self::$app ? html_entity_decode( wp_logout_url( self::app_url() ) ) : '',
 			'nonce'     => wp_create_nonce( 'wp_rest' ),
 			'ajax'      => admin_url( 'admin-ajax.php' ),
 			'assets'    => WPSITECHAT_URL . 'assets/',
@@ -130,6 +197,7 @@ class WPSiteChat_Frontend {
 		return array(
 			'chats'               => __( 'Chats', 'sd-on-chat' ),
 			'open_chat'           => __( 'Open chat', 'sd-on-chat' ),
+			'logout'              => __( 'Log out', 'sd-on-chat' ),
 			'close'               => __( 'Close', 'sd-on-chat' ),
 			'back'                => __( 'Back', 'sd-on-chat' ),
 			'search'              => __( 'Search chats and people…', 'sd-on-chat' ),

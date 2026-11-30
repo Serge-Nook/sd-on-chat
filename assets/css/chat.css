@@ -308,3 +308,6 @@ html.wpsc-fs-open,html.wpsc-fs-open body{overflow:hidden}
 	.wpsc-root.wpsc-still *,.wpsc-root.wpsc-still{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 	.wpsc-emoji:hover,.wpsc-launcher:hover{transform:none}
 }
+.wpsc-root.wpsc-mode-app{margin:0!important}
+.wpsc-mode-app .wpsc-fs-btn{display:none!important}
+.wpsc-mode-app .wpsc-panel{border:0;border-radius:0}

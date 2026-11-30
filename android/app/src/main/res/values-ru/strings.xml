@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline">Нет связи с sd-on.ru</string>
+    <string name="offline_hint">Проверьте подключение к интернету и повторите.</string>
+    <string name="retry">Повторить</string>
+    <string name="downloading">Загрузка…</string>
+    <string name="no_app">Нет приложения, чтобы открыть ссылку</string>
+</resources>

@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,6 +11,7 @@ Real-time chat for registered users: direct messages, group rooms and the global
 
 == Description ==
 
+* Android app (folder android/ in the repository) that opens the chat of the site in full screen.
 * Corner widget on every page and the [wpsite_chat] shortcode for a full-size chat.
 * Direct chats, group rooms with admins, and the SD-ON general chat that every allowed user joins automatically.
 * Typing indicator, sent/read status, unread counters, history with infinite scroll.
@@ -42,6 +43,10 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.1.6 =
+* Fix: long text in a reply quote no longer runs outside the message bubble.
+* New: full-screen app page /?sdon_app=1 for the SD-ON Chat Android app, with log out in the chat settings and Android back button support.
 
 = 0.1.5 =
 * The caption length is checked before a file is uploaded.

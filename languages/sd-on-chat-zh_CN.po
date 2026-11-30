@@ -1243,3 +1243,6 @@ msgstr "派对与天气"
 #: includes/class-wpsitechat-stickers.php:33
 msgid "Reactions"
 msgstr "表情反应"
+
+msgid "Log out"
+msgstr "退出登录"
