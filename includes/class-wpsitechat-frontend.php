@@ -75,9 +75,9 @@ class WPSiteChat_Frontend {
 <meta name="robots" content="noindex">
 <title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 		<?php wp_print_styles( 'wpsitechat' ); ?>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0f1d2f}.wpsc-mode-app{height:100vh!important;height:100dvh!important}.wpsc-app-out{display:block;margin:16px auto;text-align:center;color:#94a3b8}</style>
+<style>html,body{margin:0;min-height:100%;background:#0f1d2f}.wpsc-app-chat{height:100%;overflow:hidden}.wpsc-mode-app{height:100vh!important;height:100dvh!important}.wpsc-app-out{display:block;margin:16px auto;text-align:center;color:#94a3b8}</style>
 </head>
-<body class="wpsc-app-body">
+<body class="wpsc-app-body<?php echo $allowed ? ' wpsc-app-chat' : ''; ?>">
 		<?php
 		if ( $allowed ) {
 			echo '<div class="wpsc-root wpsc-mode-inline wpsc-mode-app" data-mode="inline" data-theme-force="" data-chat="0"></div>';
