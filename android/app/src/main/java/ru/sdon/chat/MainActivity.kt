@@ -18,6 +18,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import java.io.File
 
 class MainActivity : Activity() {
 
@@ -150,7 +151,13 @@ class MainActivity : Activity() {
             openExternal(uri)
             return
         }
-        val name = URLUtil.guessFileName(url, disposition, mime)
+        @Suppress("DEPRECATION")
+        val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        } else {
+            getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+        }
+        val name = uniqueName(dir, URLUtil.guessFileName(url, disposition, mime))
         val req = DownloadManager.Request(uri)
             .setMimeType(mime)
             .addRequestHeader("User-Agent", ua)
@@ -164,6 +171,14 @@ class MainActivity : Activity() {
         }
         (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
         Toast.makeText(this, R.string.downloading, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun uniqueName(dir: File?, name: String): String {
+        if (dir == null || !File(dir, name).exists()) return name
+        val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+        var i = 1
+        while (File(dir, "${name.substring(0, dot)} ($i)${name.substring(dot)}").exists()) i++
+        return "${name.substring(0, dot)} ($i)${name.substring(dot)}"
     }
 
     @Deprecated("Kept for API levels without OnBackInvokedCallback")
