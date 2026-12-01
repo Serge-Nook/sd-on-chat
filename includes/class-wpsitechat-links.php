@@ -195,6 +195,21 @@ class WPSiteChat_Links {
 	}
 
 	/**
+	 * Whether the user can read a message that shows this preview.
+	 *
+	 * @param int $id      Preview ID.
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public static function can_view( $id, $user_id ) {
+		global $wpdb;
+		if ( WPSiteChat_Access::is_moderator( $user_id ) ) {
+			return true;
+		}
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i m INNER JOIN %i p ON p.conversation_id = m.conversation_id AND p.user_id = %d WHERE m.preview_id = %d AND m.deleted_at IS NULL LIMIT 1', WPSiteChat_DB::table( 'messages' ), WPSiteChat_DB::table( 'participants' ), $user_id, $id ) );
+	}
+
+	/**
 	 * Serves ?wpsitechat_preview=ID: the preview image fetched by the server, so readers' IPs stay private.
 	 */
 	public static function maybe_serve_image() {
@@ -202,7 +217,7 @@ class WPSiteChat_Links {
 			return;
 		}
 		$id   = absint( wp_unslash( $_GET['wpsitechat_preview'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$row  = $id && is_user_logged_in() && WPSiteChat_Access::can_chat() ? self::get( $id ) : null;
+		$row  = $id && is_user_logged_in() && WPSiteChat_Access::can_chat() && self::can_view( $id, get_current_user_id() ) ? self::get( $id ) : null;
 		$dir  = WPSiteChat_Files::dir() . '/previews';
 		$ext  = array(
 			'image/jpeg' => 'jpg',
