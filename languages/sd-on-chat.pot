@@ -1348,3 +1348,39 @@ msgstr ""
 
 msgid "Unknown action."
 msgstr ""
+
+msgid "Load preview images through this site"
+msgstr ""
+
+msgid "Other sites do not see readers' IP addresses. Images are cached in the chat files folder."
+msgstr ""
+
+msgid "The file was rejected by the virus scanner."
+msgstr ""
+
+msgid "Reaction"
+msgstr ""
+
+msgid "Pin"
+msgstr ""
+
+msgid "Unpin"
+msgstr ""
+
+msgid "Search messages"
+msgstr ""
+
+msgid "Send to chat"
+msgstr ""
+
+msgid "Unknown reaction."
+msgstr ""
+
+msgid "Too many reactions."
+msgstr ""
+
+msgid "The image is too large."
+msgstr ""
+
+msgid "Only chat admins can pin messages."
+msgstr ""

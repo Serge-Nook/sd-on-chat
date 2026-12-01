@@ -95,7 +95,8 @@ class WPSiteChat_Messages {
 			$extra['file_id'] = $file_id;
 			$type             = 'file';
 		}
-		$body = self::censor( $body );
+		$body              = self::censor( $body );
+		$extra['mentions'] = implode( ',', self::find_mentions( $cid, $body, $user_id ) );
 		if ( WPSiteChat_Settings::get( 'link_previews' ) ) {
 			$urls = WPSiteChat_Links::extract_urls( $body );
 			if ( $urls ) {
@@ -480,6 +481,13 @@ class WPSiteChat_Messages {
 		if ( ! $deleted && ! empty( $row->reply_to ) ) {
 			$out['reply'] = self::reply_card( (int) $row->reply_to );
 		}
+		$out['mentions'] = empty( $row->mentions ) || $deleted ? array() : array_map( 'intval', explode( ',', $row->mentions ) );
+		if ( ! $deleted && 'system' !== $row->type ) {
+			self::load_reactions( array( (int) $row->id ) );
+			$out['reactions'] = self::$reactions[ (int) $row->id ];
+		} else {
+			$out['reactions'] = array();
+		}
 		return $out;
 	}
 
@@ -490,7 +498,137 @@ class WPSiteChat_Messages {
 	 * @return array
 	 */
 	public static function format_many( array $rows ) {
+		$users = array();
+		$ids   = array();
+		foreach ( $rows as $row ) {
+			$users[] = (int) $row->sender_id;
+			$ids[]   = (int) $row->id;
+		}
+		if ( $users ) {
+			cache_users( array_unique( $users ) );
+		}
+		self::load_reactions( $ids );
 		return array_map( array( __CLASS__, 'format' ), $rows );
+	}
+
+	/**
+	 * User IDs mentioned as "@Display Name" among the chat members.
+	 *
+	 * @param int    $cid     Conversation ID.
+	 * @param string $body    Text.
+	 * @param int    $user_id Sender.
+	 * @return int[]
+	 */
+	public static function find_mentions( $cid, $body, $user_id ) {
+		global $wpdb;
+		if ( false === strpos( $body, '@' ) || ! preg_match_all( '/(?<![\p{L}\p{N}])@([\p{L}\p{N}][\p{L}\p{N}._\-]*(?: [\p{L}\p{N}][\p{L}\p{N}._\-]*){0,3})/u', $body, $m ) ) {
+			return array();
+		}
+		$names = array();
+		foreach ( array_slice( $m[1], 0, 20 ) as $chunk ) {
+			$words = explode( ' ', $chunk );
+			for ( $i = count( $words ); $i > 0; $i-- ) {
+				$names[] = trim( rtrim( implode( ' ', array_slice( $words, 0, $i ) ), '.-_' ) );
+			}
+		}
+		$names = array_values( array_unique( array_filter( $names ) ) );
+		if ( ! $names ) {
+			return array();
+		}
+		$place = implode( ',', array_fill( 0, count( $names ), '%s' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
+		$found = $wpdb->get_col( $wpdb->prepare( "SELECT u.ID FROM %i u INNER JOIN %i p ON p.user_id = u.ID AND p.conversation_id = %d WHERE u.ID <> %d AND u.display_name IN ($place) LIMIT 20", array_merge( array( $wpdb->users, WPSiteChat_DB::table( 'participants' ), $cid, $user_id ), $names ) ) );
+		return array_map( 'intval', $found );
+	}
+
+	/**
+	 * Reactions cache: message ID => list.
+	 *
+	 * @var array
+	 */
+	private static $reactions = array();
+
+	/**
+	 * Loads reactions of several messages at once.
+	 *
+	 * @param int[] $ids Message IDs.
+	 */
+	public static function load_reactions( array $ids ) {
+		global $wpdb;
+		$ids = array_diff( array_map( 'intval', $ids ), array_keys( self::$reactions ) );
+		if ( ! $ids ) {
+			return;
+		}
+		foreach ( $ids as $id ) {
+			self::$reactions[ $id ] = array();
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer list.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT message_id, emoji, COUNT(*) AS n, MAX(user_id = %d) AS me FROM %i WHERE message_id IN (' . WPSiteChat_DB::ids( $ids ) . ') GROUP BY message_id, emoji ORDER BY MIN(created_at)', get_current_user_id(), WPSiteChat_DB::table( 'reactions' ) ) );
+		foreach ( $rows as $r ) {
+			self::$reactions[ (int) $r->message_id ][] = array(
+				'e'  => $r->emoji,
+				'n'  => (int) $r->n,
+				'me' => (bool) $r->me,
+			);
+		}
+	}
+
+	/**
+	 * Adds or removes the user's reaction.
+	 *
+	 * @param object $msg     Message row.
+	 * @param int    $user_id User ID.
+	 * @param string $emoji   Emoji.
+	 * @return array|WP_Error Formatted message.
+	 */
+	public static function toggle_reaction( $msg, $user_id, $emoji ) {
+		global $wpdb;
+		$emoji = trim( (string) $emoji );
+		if ( '' === $emoji || mb_strlen( $emoji ) > 8 || strlen( $emoji ) > 32 || preg_match( '/[\p{L}\p{N}\s<>&"\']/u', $emoji ) ) {
+			return new WP_Error( 'wpsitechat_reaction', __( 'Unknown reaction.', 'sd-on-chat' ), array( 'status' => 400 ) );
+		}
+		$t    = WPSiteChat_DB::table( 'reactions' );
+		$mine = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE message_id = %d AND user_id = %d AND emoji = %s', $t, $msg->id, $user_id, $emoji ) );
+		if ( $mine ) {
+			$wpdb->delete(
+				$t,
+				array(
+					'message_id' => $msg->id,
+					'user_id'    => $user_id,
+					'emoji'      => $emoji,
+				)
+			);
+		} else {
+			$distinct = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT emoji) FROM %i WHERE message_id = %d', $t, $msg->id ) );
+			$own      = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE message_id = %d AND user_id = %d', $t, $msg->id, $user_id ) );
+			if ( $distinct >= 20 || $own >= 3 ) {
+				return new WP_Error( 'wpsitechat_reaction', __( 'Too many reactions.', 'sd-on-chat' ), array( 'status' => 400 ) );
+			}
+			$wpdb->insert(
+				$t,
+				array(
+					'message_id' => $msg->id,
+					'user_id'    => $user_id,
+					'emoji'      => $emoji,
+					'created_at' => WPSiteChat_DB::now(),
+				)
+			);
+		}
+		$wpdb->update( WPSiteChat_DB::table( 'messages' ), array( 'updated_at' => WPSiteChat_DB::now() ), array( 'id' => $msg->id ) );
+		unset( self::$reactions[ (int) $msg->id ] );
+		return self::format( self::get( (int) $msg->id ) );
+	}
+
+	/**
+	 * Text search inside a conversation.
+	 *
+	 * @param int    $cid   Conversation ID.
+	 * @param string $query Text.
+	 * @return array Rows, newest first.
+	 */
+	public static function search( $cid, $query ) {
+		global $wpdb;
+		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE conversation_id = %d AND deleted_at IS NULL AND type IN ('text','file') AND body LIKE %s ORDER BY id DESC LIMIT 30", WPSiteChat_DB::table( 'messages' ), $cid, '%' . $wpdb->esc_like( $query ) . '%' ) );
 	}
 
 	/**

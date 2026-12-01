@@ -13,7 +13,7 @@ if ( empty( $wpsitechat_settings['delete_on_uninstall'] ) ) {
 }
 
 global $wpdb;
-foreach ( array( 'conversations', 'participants', 'messages', 'files', 'bans', 'link_previews', 'reports', 'blocks', 'modlog' ) as $wpsitechat_table ) {
+foreach ( array( 'conversations', 'participants', 'messages', 'files', 'bans', 'link_previews', 'reports', 'blocks', 'modlog', 'reactions' ) as $wpsitechat_table ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $wpdb->prefix . 'chat_' . $wpsitechat_table ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
 }
 foreach ( array( 'wpsitechat_theme', 'wpsitechat_recent_emoji', 'wpsitechat_sound', 'wpsitechat_animations', 'wpsitechat_email', 'wpsitechat_notifications', 'wpsitechat_last_seen' ) as $wpsitechat_key ) {

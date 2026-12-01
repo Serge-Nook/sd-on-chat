@@ -595,6 +595,8 @@ class WPSiteChat_Chats {
 				'last'         => isset( $last[ $cid ] ) ? WPSiteChat_Messages::short( $last[ $cid ] ) : null,
 				'unread'       => isset( $unread[ $cid ] ) ? $unread[ $cid ] : 0,
 				'last_read_id' => (int) $row->last_read_id,
+				'pin'          => empty( $row->pinned_message_id ) ? null : WPSiteChat_Messages::reply_card( (int) $row->pinned_message_id ),
+				'can_pin'      => self::can_pin( $row, $user_id ),
 				'updated_at'   => WPSiteChat_DB::iso( $row->updated_at ),
 			);
 			if ( 'global' === $row->type ) {
@@ -609,6 +611,20 @@ class WPSiteChat_Chats {
 			$out[] = $item;
 		}
 		return $out;
+	}
+
+	/**
+	 * Whether a user may pin messages in a conversation (joined row with my_role).
+	 *
+	 * @param object $row     Conversation row.
+	 * @param int    $user_id User ID.
+	 * @return bool
+	 */
+	public static function can_pin( $row, $user_id ) {
+		if ( 'direct' === $row->type || WPSiteChat_Access::is_moderator( $user_id ) ) {
+			return true;
+		}
+		return 'group' === $row->type && isset( $row->my_role ) && 'admin' === $row->my_role;
 	}
 
 	/**

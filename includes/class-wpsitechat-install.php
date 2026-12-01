@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Install {
 
-	const DB_VERSION = '3';
+	const DB_VERSION = '4';
 
 	/**
 	 * Activation hook.
@@ -60,6 +60,7 @@ class WPSiteChat_Install {
 			'reports'       => WPSiteChat_DB::table( 'reports' ),
 			'blocks'        => WPSiteChat_DB::table( 'blocks' ),
 			'modlog'        => WPSiteChat_DB::table( 'modlog' ),
+			'reactions'     => WPSiteChat_DB::table( 'reactions' ),
 		);
 
 		$sql = "CREATE TABLE {$t['conversations']} (
@@ -70,6 +71,7 @@ class WPSiteChat_Install {
 			created_by bigint(20) unsigned NOT NULL DEFAULT 0,
 			direct_key varchar(50) DEFAULT NULL,
 			last_message_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			pinned_message_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL,
 			updated_at datetime NOT NULL,
 			PRIMARY KEY  (id),
@@ -97,6 +99,7 @@ class WPSiteChat_Install {
 			sticker varchar(64) NOT NULL DEFAULT '',
 			preview_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			reply_to bigint(20) unsigned NOT NULL DEFAULT 0,
+			mentions varchar(255) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,
 			updated_at datetime NOT NULL,
 			edited_at datetime DEFAULT NULL,
@@ -108,6 +111,14 @@ class WPSiteChat_Install {
 			KEY sender_id (sender_id),
 			KEY reply_to (reply_to),
 			KEY created_at (created_at)
+		) $c;
+		CREATE TABLE {$t['reactions']} (
+			message_id bigint(20) unsigned NOT NULL,
+			user_id bigint(20) unsigned NOT NULL,
+			emoji varchar(32) NOT NULL,
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (message_id,user_id,emoji),
+			KEY user_id (user_id)
 		) $c;
 		CREATE TABLE {$t['files']} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

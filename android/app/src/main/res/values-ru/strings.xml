@@ -5,4 +5,6 @@
     <string name="retry">Повторить</string>
     <string name="downloading">Загрузка…</string>
     <string name="no_app">Нет приложения, чтобы открыть ссылку</string>
+    <string name="channel_messages">Новые сообщения</string>
+    <string name="share_failed">Не удалось прочитать файл</string>
 </resources>

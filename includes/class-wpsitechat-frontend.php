@@ -48,12 +48,56 @@ class WPSiteChat_Frontend {
 	/**
 	 * Full-screen chat page for the mobile app: /?sdon_app=1.
 	 */
+	public static function app_check() {
+		global $wpdb;
+		$uid = get_current_user_id();
+		if ( ! $uid ) {
+			wp_send_json( array( 'login' => false ), 401 );
+		}
+		$after = isset( $_GET['after'] ) ? absint( wp_unslash( $_GET['after'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$max   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', WPSiteChat_DB::table( 'messages' ) ) );
+		$items = array();
+		if ( $after && WPSiteChat_Access::can_chat( $uid ) ) {
+			$hidden  = WPSiteChat_Chats::hidden_ids( $uid );
+			$blocked = WPSiteChat_Moderation::blocked_ids( $uid );
+			$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT m.* FROM %i m INNER JOIN %i p ON p.conversation_id = m.conversation_id AND p.user_id = %d INNER JOIN %i c ON c.id = m.conversation_id WHERE m.id > %d AND m.id > p.last_read_id AND m.sender_id <> %d AND m.deleted_at IS NULL AND m.type <> 'system' AND ( c.type <> 'global' OR FIND_IN_SET( %d, m.mentions ) ) ORDER BY m.id DESC LIMIT 20", WPSiteChat_DB::table( 'messages' ), WPSiteChat_DB::table( 'participants' ), $uid, WPSiteChat_DB::table( 'conversations' ), $after, $uid, $uid ) );
+			foreach ( $rows as $row ) {
+				if ( in_array( (int) $row->conversation_id, $hidden, true ) || in_array( (int) $row->sender_id, $blocked, true ) ) {
+					continue;
+				}
+				$conv    = WPSiteChat_Chats::get( (int) $row->conversation_id );
+				$sender  = WPSiteChat_Access::user_card( (int) $row->sender_id );
+				$items[] = array(
+					'id'     => (int) $row->id,
+					'cid'    => (int) $row->conversation_id,
+					'title'  => 'group' === $conv->type ? $conv->title : ( 'global' === $conv->type ? WPSiteChat_Settings::get( 'global_title' ) : $sender['name'] ),
+					'sender' => $sender['name'],
+					'text'   => WPSiteChat_Messages::plain( $row ),
+				);
+			}
+		}
+		wp_send_json(
+			array(
+				'login'  => true,
+				'max_id' => $max,
+				'items'  => $items,
+			)
+		);
+	}
+
+	/**
+	 * Android app page (?sdon_app=1).
+	 */
 	public static function app_page() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page switch.
 		if ( empty( $_GET['sdon_app'] ) ) {
 			return;
 		}
 		nocache_headers();
+		if ( 'check' === $_GET['sdon_app'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
+			self::app_check();
+		}
+		header( "Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'" );
 		$url = self::app_url();
 		if ( ! is_user_logged_in() ) {
 			wp_safe_redirect( wp_login_url( $url ) );
@@ -156,6 +200,7 @@ class WPSiteChat_Frontend {
 		return array(
 			'rest'      => esc_url_raw( rest_url( WPSiteChat_REST::NS . '/' ) ),
 			'app'       => self::$app,
+			'open'      => self::$app && isset( $_GET['c'] ) ? absint( wp_unslash( $_GET['c'] ) ) : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			'logout'    => self::$app ? html_entity_decode( wp_logout_url( self::app_url() ) ) : '',
 			'nonce'     => wp_create_nonce( 'wp_rest' ),
 			'ajax'      => admin_url( 'admin-ajax.php' ),
@@ -199,6 +244,12 @@ class WPSiteChat_Frontend {
 			'open_chat'           => __( 'Open chat', 'sd-on-chat' ),
 			'logout'              => __( 'Log out', 'sd-on-chat' ),
 			'download'            => __( 'Download', 'sd-on-chat' ),
+			'react'               => __( 'Reaction', 'sd-on-chat' ),
+			'pin_msg'             => __( 'Pin', 'sd-on-chat' ),
+			'unpin_msg'           => __( 'Unpin', 'sd-on-chat' ),
+			'search_msgs'         => __( 'Search messages', 'sd-on-chat' ),
+			'no_results'          => __( 'Nothing found', 'sd-on-chat' ),
+			'share_to'            => __( 'Send to chat', 'sd-on-chat' ),
 			'prev'                => __( 'Previous', 'sd-on-chat' ),
 			'next'                => __( 'Next', 'sd-on-chat' ),
 			'image'               => __( 'Image', 'sd-on-chat' ),

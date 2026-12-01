@@ -18,6 +18,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import org.json.JSONObject
 import java.io.File
 
 class MainActivity : Activity() {
@@ -26,6 +27,8 @@ class MainActivity : Activity() {
     private lateinit var splash: View
     private lateinit var error: View
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var shareFile: Uri? = null
+    private var shareText: String? = null
 
     private val site: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val appUrl: String = BuildConfig.SITE_URL.trimEnd('/') + "/?sdon_app=1"
@@ -59,11 +62,33 @@ class MainActivity : Activity() {
         web.webChromeClient = Chrome()
         web.setDownloadListener { url, ua, disposition, mime, _ -> download(url, ua, disposition, mime) }
 
+        takeShare(intent)
         if (state != null && web.restoreState(state) != null) {
             splash.visibility = View.GONE
         } else {
             web.loadUrl(intent?.data?.takeIf { isSite(it) }?.toString() ?: appUrl)
         }
+        CheckJob.schedule(this)
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
+        }
+    }
+
+    private fun takeShare(i: Intent?) {
+        if (i?.action != Intent.ACTION_SEND) return
+        @Suppress("DEPRECATION")
+        val stream = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        shareFile = stream?.takeIf { i.type?.startsWith("image/") == true }?.let { ShareProvider.copy(this, it, i.type) }
+        if (stream != null && shareFile == null) Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
+        shareText = i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { shareFile == null }
+    }
+
+    private fun offerShare() {
+        if (shareFile == null && shareText == null) return
+        val kind = if (shareFile != null) "file" else "text"
+        val text = JSONObject.quote(shareText ?: "")
+        shareText = null
+        web.evaluateJavascript("(window.WPSiteChatShare&&window.WPSiteChatShare('$kind',$text))?1:0", null)
     }
 
     private fun isSite(u: Uri): Boolean =
@@ -97,6 +122,7 @@ class MainActivity : Activity() {
             }
             if (error.visibility != View.VISIBLE) splash.visibility = View.GONE
             CookieManager.getInstance().flush()
+            if (Uri.parse(url).getQueryParameter("sdon_app") != null) offerShare()
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, err: WebResourceError) {
@@ -114,6 +140,11 @@ class MainActivity : Activity() {
             params: FileChooserParams
         ): Boolean {
             fileCallback?.onReceiveValue(null)
+            shareFile?.let {
+                shareFile = null
+                callback.onReceiveValue(arrayOf(it))
+                return true
+            }
             fileCallback = callback
             return try {
                 @Suppress("DEPRECATION")
@@ -196,15 +227,19 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.data?.takeIf { isSite(it) }?.let { web.loadUrl(it.toString()) }
+        takeShare(intent)
+        val target = intent.data?.takeIf { isSite(it) }
+        if (target != null) web.loadUrl(target.toString()) else offerShare()
     }
 
     override fun onResume() {
         super.onResume()
+        foreground = true
         web.onResume()
     }
 
     override fun onPause() {
+        foreground = false
         web.onPause()
         CookieManager.getInstance().flush()
         super.onPause()
@@ -221,6 +256,9 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        @Volatile
+        var foreground = false
         private const val REQ_FILE = 1001
+        private const val REQ_NOTIFY = 1002
     }
 }

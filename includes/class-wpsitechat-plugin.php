@@ -38,6 +38,7 @@ class WPSiteChat_Plugin {
 		add_action( 'plugins_loaded', array( 'WPSiteChat_Install', 'maybe_upgrade' ) );
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'init', array( 'WPSiteChat_Files', 'maybe_serve' ), 20 );
+		add_action( 'init', array( 'WPSiteChat_Links', 'maybe_serve_image' ), 20 );
 		add_action( 'rest_api_init', array( 'WPSiteChat_REST', 'register' ) );
 		add_action( 'user_register', array( $this, 'user_changed' ), 20 );
 		add_action( 'set_user_role', array( $this, 'user_changed' ), 20 );

@@ -1350,3 +1350,39 @@ msgstr "Нельзя сделать это с другим модераторо�
 
 msgid "Unknown action."
 msgstr "Неизвестное действие."
+
+msgid "Load preview images through this site"
+msgstr "Загружать картинки превью через этот сайт"
+
+msgid "Other sites do not see readers' IP addresses. Images are cached in the chat files folder."
+msgstr "Чужие сайты не видят IP-адреса читателей. Картинки кэшируются в папке файлов чата."
+
+msgid "The file was rejected by the virus scanner."
+msgstr "Файл отклонён антивирусом."
+
+msgid "Reaction"
+msgstr "Реакция"
+
+msgid "Pin"
+msgstr "Закрепить"
+
+msgid "Unpin"
+msgstr "Открепить"
+
+msgid "Search messages"
+msgstr "Поиск сообщений"
+
+msgid "Send to chat"
+msgstr "Отправить в чат"
+
+msgid "Unknown reaction."
+msgstr "Неизвестная реакция."
+
+msgid "Too many reactions."
+msgstr "Слишком много реакций."
+
+msgid "The image is too large."
+msgstr "Изображение слишком большое."
+
+msgid "Only chat admins can pin messages."
+msgstr "Закреплять сообщения могут только администраторы чата."

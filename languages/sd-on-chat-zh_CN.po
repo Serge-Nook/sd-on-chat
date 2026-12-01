@@ -1348,3 +1348,39 @@ msgstr "不能对其他版主执行此操作。"
 
 msgid "Unknown action."
 msgstr "未知操作。"
+
+msgid "Load preview images through this site"
+msgstr "通过本站加载预览图片"
+
+msgid "Other sites do not see readers' IP addresses. Images are cached in the chat files folder."
+msgstr "其他网站看不到读者的 IP 地址。图片缓存在聊天文件目录中。"
+
+msgid "The file was rejected by the virus scanner."
+msgstr "文件被病毒扫描程序拒绝。"
+
+msgid "Reaction"
+msgstr "表情回应"
+
+msgid "Pin"
+msgstr "置顶"
+
+msgid "Unpin"
+msgstr "取消置顶"
+
+msgid "Search messages"
+msgstr "搜索消息"
+
+msgid "Send to chat"
+msgstr "发送到聊天"
+
+msgid "Unknown reaction."
+msgstr "未知的表情回应。"
+
+msgid "Too many reactions."
+msgstr "表情回应过多。"
+
+msgid "The image is too large."
+msgstr "图片过大。"
+
+msgid "Only chat admins can pin messages."
+msgstr "只有聊天管理员可以置顶消息。"

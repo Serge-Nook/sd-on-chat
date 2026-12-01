@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,17 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.3.0 =
+* New: @mentions with autocomplete from chat members, highlighting and notifications (also in the SD-ON chat).
+* New: emoji reactions from the message menu; counters are shown under the message.
+* New: search messages in the current chat; a result scrolls to the message, loading older history if needed.
+* New: pinned message in a chat (direct chats — both users, groups — chat admins, SD-ON — moderators).
+* New: link preview images are loaded through the site ("Links" tab), so other sites do not see readers' IP addresses.
+* New: `wpsitechat_scan_file` filter for antivirus checks of uploads; Content-Security-Policy on the app page; polling slows down after 5 minutes without activity; user data for message lists is loaded in one query.
+* New: endpoint `/?sdon_app=check` for the Android app's background notifications, and `&c=ID` to open a chat.
+* Android app 1.0.2: notifications about new messages without Firebase (about every 15 minutes), sharing photos and text to a chat.
+* Fix: the lightbox shows in native fullscreen; a tap on the photo no longer closes it; avatars above 40 MP are rejected; avatar files are deleted with the user.
 
 = 0.2.0 =
 * New: images open in a lightbox over the chat: zoom (wheel, pinch, double tap), drag, arrows/swipe between the chat's images, download, Esc/Back to close.

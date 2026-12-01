@@ -37,6 +37,9 @@ class WPSiteChat_REST {
 			'/messages'                       => array( array( 'POST', 'send', $chat ) ),
 			"/messages/$id"                   => array( array( 'POST,PUT,PATCH', 'edit', $chat ), array( 'DELETE', 'delete_message', $chat ) ),
 			"/messages/$id/report"            => array( array( 'POST', 'report', $chat ) ),
+			"/messages/$id/reactions"         => array( array( 'POST', 'react', $chat ) ),
+			"/conversations/$id/pin"          => array( array( 'POST', 'pin', $chat ) ),
+			"/conversations/$id/search"       => array( array( 'GET', 'search', $chat ) ),
 			'/files'                          => array( array( 'POST', 'upload', $chat ) ),
 			'/users'                          => array( array( 'GET', 'users', $chat ) ),
 			'/blocks'                         => array( array( 'GET', 'blocks', $chat ), array( 'POST', 'block', $chat ) ),
@@ -717,6 +720,91 @@ class WPSiteChat_REST {
 
 	/**
 	 * POST /messages/{id}/report — {reason}.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function react( WP_REST_Request $req ) {
+		$msg = self::visible_message( $req );
+		if ( is_wp_error( $msg ) ) {
+			return $msg;
+		}
+		if ( 'system' === $msg->type || ! empty( $msg->deleted_at ) ) {
+			return self::error( 'wpsitechat_reaction', __( 'Unknown reaction.', 'sd-on-chat' ), 400 );
+		}
+		$ban = WPSiteChat_Moderation::active_ban( get_current_user_id() );
+		if ( $ban ) {
+			return WPSiteChat_Moderation::ban_error( $ban );
+		}
+		if ( ! WPSiteChat_Rate::hit( 'react', 60, 60 ) ) {
+			return self::error( 'wpsitechat_rate', __( 'Too many requests.', 'sd-on-chat' ), 429 );
+		}
+		$out = WPSiteChat_Messages::toggle_reaction( $msg, get_current_user_id(), (string) $req['emoji'] );
+		return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+	}
+
+	/**
+	 * POST /conversations/{id}/pin — {message_id}, 0 unpins.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function pin( WP_REST_Request $req ) {
+		global $wpdb;
+		$uid = get_current_user_id();
+		$cid = absint( $req['id'] );
+		$row = WPSiteChat_Chats::get( $cid );
+		$me  = WPSiteChat_Chats::participant( $cid, $uid );
+		if ( ! $row || ! $me ) {
+			return self::error( 'wpsitechat_forbidden', __( 'You are not a member of this chat.', 'sd-on-chat' ), 403 );
+		}
+		$row          = clone $row;
+		$row->my_role = $me->role;
+		if ( ! WPSiteChat_Chats::can_pin( $row, $uid ) ) {
+			return self::error( 'wpsitechat_forbidden', __( 'Only chat admins can pin messages.', 'sd-on-chat' ), 403 );
+		}
+		$mid = absint( $req['message_id'] );
+		if ( $mid ) {
+			$msg = WPSiteChat_Messages::get( $mid );
+			if ( ! $msg || (int) $msg->conversation_id !== $cid || 'system' === $msg->type || ! empty( $msg->deleted_at ) ) {
+				return self::error( 'wpsitechat_not_found', __( 'Message not found.', 'sd-on-chat' ), 404 );
+			}
+		}
+		$wpdb->update(
+			WPSiteChat_DB::table( 'conversations' ),
+			array(
+				'pinned_message_id' => $mid,
+				'updated_at'        => WPSiteChat_DB::now(),
+			),
+			array( 'id' => $cid )
+		);
+		WPSiteChat_Chats::forget( $cid );
+		return rest_ensure_response( WPSiteChat_Chats::summary( $cid, $uid ) );
+	}
+
+	/**
+	 * GET /conversations/{id}/search?q=
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function search( WP_REST_Request $req ) {
+		$cid = absint( $req['id'] );
+		if ( ! WPSiteChat_Chats::is_participant( $cid, get_current_user_id() ) ) {
+			return self::error( 'wpsitechat_forbidden', __( 'You are not a member of this chat.', 'sd-on-chat' ), 403 );
+		}
+		if ( ! WPSiteChat_Rate::hit( 'search', 60, 60 ) ) {
+			return self::error( 'wpsitechat_rate', __( 'Too many requests.', 'sd-on-chat' ), 429 );
+		}
+		$q = trim( sanitize_text_field( (string) $req['q'] ) );
+		if ( mb_strlen( $q ) < 2 ) {
+			return rest_ensure_response( array() );
+		}
+		return rest_ensure_response( WPSiteChat_Messages::format_many( WPSiteChat_Messages::search( $cid, mb_substr( $q, 0, 100 ) ) ) );
+	}
+
+	/**
+	 * POST /messages/{id}/report.
 	 *
 	 * @param WP_REST_Request $req Request.
 	 * @return WP_REST_Response|WP_Error

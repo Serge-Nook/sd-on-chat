@@ -43,6 +43,7 @@ class WPSiteChat_Settings {
 			'poll_interval'            => 4,
 			'rate_messages'            => 20,
 			'link_previews'            => 1,
+			'preview_proxy'            => 1,
 			'blocked_domains'          => '',
 			'nofollow'                 => 1,
 			'stopwords_enabled'        => 0,

@@ -189,8 +189,72 @@ class WPSiteChat_Links {
 			'url'         => $row->url,
 			'title'       => $row->title,
 			'description' => $row->description,
-			'image'       => $row->image,
+			'image'       => ( '' !== $row->image && WPSiteChat_Settings::get( 'preview_proxy' ) ) ? add_query_arg( 'wpsitechat_preview', (int) $row->id, home_url( '/' ) ) : $row->image,
 			'site_name'   => $row->site_name,
 		);
+	}
+
+	/**
+	 * Serves ?wpsitechat_preview=ID: the preview image fetched by the server, so readers' IPs stay private.
+	 */
+	public static function maybe_serve_image() {
+		if ( ! isset( $_GET['wpsitechat_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only image.
+			return;
+		}
+		$id   = absint( wp_unslash( $_GET['wpsitechat_preview'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$row  = $id && is_user_logged_in() && WPSiteChat_Access::can_chat() ? self::get( $id ) : null;
+		$dir  = WPSiteChat_Files::dir() . '/previews';
+		$ext  = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/gif'  => 'gif',
+			'image/webp' => 'webp',
+		);
+		$path = '';
+		$mime = '';
+		if ( $row && '' !== $row->image ) {
+			foreach ( $ext as $m => $e ) {
+				if ( is_file( "$dir/$id.$e" ) ) {
+					$path = "$dir/$id.$e";
+					$mime = $m;
+				}
+			}
+			if ( ! $path && ! get_transient( 'wpsitechat_pimg_' . $id ) ) {
+				set_transient( 'wpsitechat_pimg_' . $id, 1, HOUR_IN_SECONDS );
+				$res  = wp_safe_remote_get(
+					$row->image,
+					array(
+						'timeout'             => 8,
+						'redirection'         => 3,
+						'limit_response_size' => 3 * MB_IN_BYTES,
+						'user-agent'          => 'Mozilla/5.0 (compatible; SD-ON Chat)',
+					)
+				);
+				$body = is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? '' : wp_remote_retrieve_body( $res );
+				$info = '' !== $body ? @getimagesizefromstring( $body ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- remote data.
+				if ( $info && isset( $ext[ $info['mime'] ] ) ) {
+					wp_mkdir_p( $dir );
+					$path = "$dir/$id." . $ext[ $info['mime'] ];
+					$mime = $info['mime'];
+					file_put_contents( $path, $body ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				}
+			}
+		}
+		nocache_headers();
+		if ( ! $path ) {
+			status_header( 404 );
+			exit;
+		}
+		while ( ob_get_level() ) {
+			ob_end_clean();
+		}
+		status_header( 200 );
+		header( 'Content-Type: ' . $mime );
+		header( 'Content-Length: ' . filesize( $path ) );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( "Content-Security-Policy: default-src 'none'; sandbox" );
+		header( 'Cache-Control: private, max-age=604800' );
+		readfile( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming image.
+		exit;
 	}
 }

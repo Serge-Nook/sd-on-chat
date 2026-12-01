@@ -114,6 +114,7 @@ class WPSiteChat_Admin {
 			'stopwords_enabled'        => array( 'messages', 'bool', __( 'Censor stop-words', 'sd-on-chat' ) ),
 			'stopwords'                => array( 'messages', 'textarea', __( 'Stop-words', 'sd-on-chat' ), __( 'One per line. Add * at the end to match word beginnings.', 'sd-on-chat' ) ),
 			'link_previews'            => array( 'links', 'bool', __( 'Link previews', 'sd-on-chat' ) ),
+			'preview_proxy'            => array( 'links', 'bool', __( 'Load preview images through this site', 'sd-on-chat' ), __( 'Other sites do not see readers\' IP addresses. Images are cached in the chat files folder.', 'sd-on-chat' ) ),
 			'nofollow'                 => array( 'links', 'bool', __( 'Add rel="nofollow" to links', 'sd-on-chat' ) ),
 			'blocked_domains'          => array( 'links', 'textarea', __( 'Blocked domains', 'sd-on-chat' ), __( 'One per line. Messages with links to these domains (and their subdomains) are rejected.', 'sd-on-chat' ) ),
 			'default_theme'            => array( 'look', 'select', __( 'Default theme', 'sd-on-chat' ), '', $themes ),

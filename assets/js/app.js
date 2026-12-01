@@ -54,6 +54,16 @@
 			window.addEventListener( 'online', function () {
 				self.poll( true );
 			} );
+			this.lastActive = Date.now();
+			[ 'pointerdown', 'keydown', 'wheel', 'touchstart' ].forEach( function ( ev ) {
+				window.addEventListener( ev, function () {
+					var idle = Date.now() - self.lastActive > 300000;
+					self.lastActive = Date.now();
+					if ( idle ) {
+						self.poll( true );
+					}
+				}, { passive: true, capture: true } );
+			} );
 			this.poll( true );
 		},
 
@@ -61,6 +71,9 @@
 			var self = this;
 			clearTimeout( this.timer );
 			var base = ST.poll * 1000;
+			if ( Date.now() - this.lastActive > 300000 ) {
+				base = Math.max( base, 30000 );
+			}
 			if ( document.hidden ) {
 				base = Math.max( base, 20000 );
 			} else if ( ! this.openIds().length && ! this.views.some( function ( v ) {
@@ -429,6 +442,9 @@
 			el( 'button', { type: 'button', class: 'wpsc-head-info', onclick: function () {
 				self.infoDialog();
 			} }, [ this.hAvatar, el( 'span', { class: 'wpsc-head-text' }, [ this.hTitle, this.hSub ] ) ] ),
+			btn( 'search', t( 'search_msgs' ), function () {
+				self.searchDialog();
+			} ),
 			fsBtn(),
 			btn( 'more', t( 'chat_info' ), function () {
 				self.infoDialog();
@@ -437,6 +453,16 @@
 				self.toggle( false );
 			}, 'wpsc-close' ) : null
 		] );
+		this.pinText = el( 'span', { class: 'wpsc-pin-text' } );
+		this.pinClose = btn( 'close', t( 'unpin_msg' ), function () {
+			self.pin( 0 );
+		} );
+		this.pinBar = el( 'div', { class: 'wpsc-pinbar', hidden: true }, [ el( 'button', { type: 'button', class: 'wpsc-pin-open', onclick: function () {
+			var pc = Store.convs[ self.cid ];
+			if ( pc && pc.pin ) {
+				self.findAndJump( pc.pin.id );
+			}
+		} }, [ C.icon( 'pin', 16 ), this.pinText ] ), this.pinClose ] );
 		this.banBar = el( 'div', { class: 'wpsc-ban', role: 'status', hidden: true } );
 		this.offline = el( 'div', { class: 'wpsc-offline', role: 'status', hidden: true, text: t( 'offline_error' ) } );
 		this.sentinel = el( 'div', { class: 'wpsc-sentinel' } );
@@ -447,8 +473,9 @@
 			self.scrollBottom( true );
 		} }, C.icon( 'back', 18 ) );
 		this.composer = this.buildComposer();
+		this.mentionSetup();
 		this.empty = el( 'div', { class: 'wpsc-empty' }, [ C.icon( 'chat', 56 ), el( 'p', { text: t( 'chats' ) } ) ] );
-		this.main = el( 'section', { class: 'wpsc-main' }, [ this.mainHead, this.banBar, this.offline, this.scroller, this.downBtn, this.typingEl, this.composer, this.empty ] );
+		this.main = el( 'section', { class: 'wpsc-main' }, [ this.mainHead, this.pinBar, this.banBar, this.offline, this.scroller, this.downBtn, this.typingEl, this.composer, this.empty ] );
 
 		shell.appendChild( this.sidebar );
 		shell.appendChild( this.main );
@@ -911,6 +938,153 @@
 		this.setTyping( this.typingNames );
 		var blocked = c.type === 'direct' && c.peer && Store.isBlocked( c.peer.id );
 		this.composer.classList.toggle( 'is-blocked-peer', !! blocked );
+		this.pinBar.hidden = ! c.pin;
+		this.pinClose.hidden = ! c.can_pin;
+		this.pinText.textContent = c.pin ? ( c.pin.deleted ? t( 'deleted' ) : c.pin.name + ': ' + c.pin.text ) : '';
+	};
+
+	View.prototype.react = function ( m, emoji ) {
+		var self = this;
+		var cid = this.cid;
+		C.api( 'POST', 'messages/' + m.id + '/reactions', { emoji: emoji } ).then( function ( r ) {
+			Store.merge( cid, [ r ] );
+		} ).catch( function ( e ) {
+			self.showToast( e.message );
+		} );
+	};
+
+	View.prototype.pin = function ( id ) {
+		var self = this;
+		var cid = this.cid;
+		C.api( 'POST', 'conversations/' + cid + '/pin', { message_id: id } ).then( function ( c ) {
+			if ( c ) {
+				Store.convs[ cid ] = c;
+				Store.emit( 'convs' );
+				self.renderHead();
+			}
+		} ).catch( function ( e ) {
+			self.showToast( e.message );
+		} );
+	};
+
+	View.prototype.findAndJump = function ( id, tries ) {
+		var self = this;
+		tries = tries || 0;
+		if ( ( this.nodes && this.nodes[ 'i' + id ] ) || tries > 40 || ! this.hasMore[ this.cid ] ) {
+			this.jumpTo( id );
+			return;
+		}
+		this.loadOlder();
+		setTimeout( function () {
+			self.findAndJump( id, tries + 1 );
+		}, 350 );
+	};
+
+	View.prototype.searchDialog = function () {
+		var self = this;
+		var cid = this.cid;
+		var timer = 0;
+		var input = el( 'input', { type: 'search', class: 'wpsc-field', placeholder: t( 'search_msgs' ), 'aria-label': t( 'search_msgs' ) } );
+		var results = el( 'div', { class: 'wpsc-search-results' } );
+		input.addEventListener( 'input', function () {
+			clearTimeout( timer );
+			timer = setTimeout( function () {
+				var q = input.value.trim();
+				if ( q.length < 2 ) {
+					results.textContent = '';
+					return;
+				}
+				C.api( 'GET', 'conversations/' + cid + '/search', { q: q } ).then( function ( list ) {
+					results.textContent = list.length ? '' : t( 'no_results' );
+					list.forEach( function ( m ) {
+						results.appendChild( el( 'button', { type: 'button', class: 'wpsc-search-item', onclick: function () {
+							self.closeDialog();
+							self.findAndJump( m.id );
+						} }, [ el( 'span', { class: 'wpsc-search-meta', text: m.sender.name + ' · ' + new Date( m.created_at ).toLocaleString( cfg.locale ) } ), el( 'span', { class: 'wpsc-search-text', text: m.body || ( m.file ? m.file.name : '' ) } ) ] ) );
+					} );
+				} ).catch( function ( e ) {
+					results.textContent = e.message;
+				} );
+			}, 300 );
+		} );
+		this.dialog( t( 'search_msgs' ), [ input, results ] );
+		setTimeout( function () {
+			input.focus();
+		}, 50 );
+	};
+
+	View.prototype.mentionSetup = function () {
+		var self = this;
+		var box = el( 'div', { class: 'wpsc-mentions', role: 'listbox', hidden: true } );
+		var cache = {};
+		var state = null;
+		var hide = function () {
+			box.hidden = true;
+			state = null;
+		};
+		var pick = function ( u ) {
+			var v = self.input.value;
+			var pos = self.input.selectionStart;
+			var before = v.slice( 0, state.start ) + '@' + u.name + ' ';
+			self.input.value = before + v.slice( pos );
+			self.input.setSelectionRange( before.length, before.length );
+			hide();
+			self.input.focus();
+		};
+		var show = function ( list ) {
+			box.textContent = '';
+			state.list = list.slice( 0, 6 );
+			state.list.forEach( function ( u, i ) {
+				box.appendChild( el( 'button', { type: 'button', role: 'option', class: 'wpsc-mention' + ( i === 0 ? ' is-active' : '' ), onmousedown: function ( e ) {
+					e.preventDefault();
+					pick( u );
+				} }, [ avatar( u.avatar ), el( 'span', { text: u.name } ) ] ) );
+			} );
+			box.hidden = ! state.list.length;
+		};
+		this.input.addEventListener( 'input', function () {
+			var pos = self.input.selectionStart;
+			var mm = /(^|\s)@([^\s@]{0,20}(?: [^\s@]{0,20})?)$/u.exec( self.input.value.slice( 0, pos ) );
+			var cid = self.cid;
+			if ( ! mm || ! cid ) {
+				hide();
+				return;
+			}
+			state = { start: pos - mm[ 2 ].length - 1, q: mm[ 2 ].toLowerCase(), list: [] };
+			var go = function ( users ) {
+				if ( ! state ) {
+					return;
+				}
+				show( users.filter( function ( u ) {
+					return u.id !== Store.me.id && u.name.toLowerCase().indexOf( state.q ) === 0;
+				} ) );
+			};
+			if ( cache[ cid ] ) {
+				go( cache[ cid ] );
+			} else {
+				C.api( 'GET', 'conversations/' + cid + '/participants' ).then( function ( users ) {
+					cache[ cid ] = Array.isArray( users ) ? users : ( users && users.members ) || [];
+					go( cache[ cid ] );
+				} ).catch( hide );
+			}
+		} );
+		this.input.addEventListener( 'blur', function () {
+			setTimeout( hide, 150 );
+		} );
+		this.composer.addEventListener( 'keydown', function ( e ) {
+			if ( ! state || box.hidden || ! state.list.length ) {
+				return;
+			}
+			if ( e.key === 'Enter' || e.key === 'Tab' ) {
+				e.preventDefault();
+				e.stopPropagation();
+				pick( state.list[ 0 ] );
+			} else if ( e.key === 'Escape' ) {
+				e.stopPropagation();
+				hide();
+			}
+		}, true );
+		this.composer.insertBefore( box, this.composer.firstChild );
 	};
 
 	View.prototype.setTyping = function ( names ) {
@@ -947,7 +1121,7 @@
 	/* ------------------------------------------------------------------ Messages */
 
 	View.prototype.sig = function ( m ) {
-		return [ m.id, m.tmp || 0, m.edited ? 1 : 0, m.deleted ? 1 : 0, m.failed ? 1 : 0, m.body.length, m.preview ? 1 : 0, m.reply ? ( m.reply.deleted ? 'd' : '' ) + m.reply.text : '' ].join( ':' );
+		return [ m.id, m.tmp || 0, m.edited ? 1 : 0, m.deleted ? 1 : 0, m.failed ? 1 : 0, m.body.length, m.preview ? 1 : 0, m.reply ? ( m.reply.deleted ? 'd' : '' ) + m.reply.text : '', JSON.stringify( m.reactions || [] ) ].join( ':' );
 	};
 
 	View.prototype.renderMessages = function () {
@@ -1067,10 +1241,22 @@
 				bubble.appendChild( this.fileNode( m.file ) );
 			}
 			if ( m.body ) {
-				bubble.appendChild( el( 'div', { class: 'wpsc-msg-text', html: C.render( m.body ) } ) );
+				bubble.appendChild( el( 'div', { class: 'wpsc-msg-text', html: C.render( m.body ).replace( /(^|[\s>(])@([\p{L}\p{N}][\p{L}\p{N}._-]*)/gu, '$1<span class="wpsc-at">@$2</span>' ) } ) );
 			}
 			if ( m.preview ) {
 				bubble.appendChild( this.previewNode( m.preview ) );
+			}
+			if ( m.mentions && m.mentions.indexOf( Store.me.id ) > -1 ) {
+				node.classList.add( 'is-mention' );
+			}
+			if ( m.reactions && m.reactions.length ) {
+				var self = this;
+				bubble.appendChild( el( 'div', { class: 'wpsc-reacts' }, m.reactions.map( function ( r ) {
+					return el( 'button', { type: 'button', class: 'wpsc-react' + ( r.me ? ' is-mine' : '' ), 'aria-pressed': r.me ? 'true' : 'false', onclick: function ( e ) {
+						e.stopPropagation();
+						self.react( m, r.e );
+					} }, [ r.e, el( 'span', { text: String( r.n ) } ) ] );
+				} ) ) );
 			}
 		}
 		var meta = el( 'span', { class: 'wpsc-meta' }, [
@@ -1616,10 +1802,25 @@
 				self.resetProfile( m.sender, 'avatar' );
 			}, 'danger' ] );
 		}
-		if ( ! items.length ) {
+		if ( ! m.deleted && m.type !== 'system' && m.id > 0 && c.can_pin ) {
+			var pinned = c.pin && c.pin.id === m.id;
+			items.push( [ t( pinned ? 'unpin_msg' : 'pin_msg' ), function () {
+				self.pin( pinned ? 0 : m.id );
+			} ] );
+		}
+		if ( ! items.length && ( m.deleted || m.type === 'system' || m.id <= 0 || Store.ban ) ) {
 			return;
 		}
 		var menu = el( 'div', { class: 'wpsc-menu', role: 'menu' } );
+		if ( ! m.deleted && m.type !== 'system' && m.id > 0 && ! Store.ban ) {
+			menu.appendChild( el( 'div', { class: 'wpsc-react-pick', role: 'group', 'aria-label': t( 'react' ) }, [ '👍', '❤️', '😂', '😮', '😢', '🔥' ].map( function ( e ) {
+				return el( 'button', { type: 'button', class: 'wpsc-react-opt', text: e, onclick: function ( ev ) {
+					ev.stopPropagation();
+					self.closeMenu();
+					self.react( m, e );
+				} } );
+			} ) ) );
+		}
 		items.forEach( function ( it ) {
 			menu.appendChild( el( 'button', { type: 'button', role: 'menuitem', class: 'wpsc-menu-item' + ( it[ 2 ] ? ' is-' + it[ 2 ] : '' ), text: it[ 0 ], onclick: function ( e ) {
 				e.stopPropagation();
@@ -2341,7 +2542,56 @@
 		} );
 		Store.badge();
 		Store.start();
+		if ( C.cfg.open ) {
+			var tries = 0;
+			var wait = setInterval( function () {
+				var v = roots[ 0 ]._wpsc;
+				if ( Store.convs[ C.cfg.open ] && v ) {
+					clearInterval( wait );
+					v.openConv( C.cfg.open );
+				} else if ( ++tries > 50 ) {
+					clearInterval( wait );
+				}
+			}, 200 );
+		}
 	}
+
+	window.WPSiteChatShare = function ( kind, text ) {
+		var r = document.querySelector( '.wpsc-mode-app' ) || document.querySelector( '.wpsc-root[data-mode]' );
+		var v = r && r._wpsc;
+		if ( ! v ) {
+			return false;
+		}
+		if ( ! Object.keys( Store.convs ).length ) {
+			var tries = ( arguments[ 2 ] || 0 ) + 1;
+			if ( tries < 40 ) {
+				setTimeout( function () {
+					window.WPSiteChatShare( kind, text, tries );
+				}, 300 );
+			}
+			return true;
+		}
+		var list = el( 'div', { class: 'wpsc-share-list' } );
+		Object.keys( Store.convs ).map( function ( id ) {
+			return Store.convs[ id ];
+		} ).sort( function ( a, b ) {
+			return ( b.last ? b.last.id : 0 ) - ( a.last ? a.last.id : 0 );
+		} ).forEach( function ( c ) {
+			list.appendChild( el( 'button', { type: 'button', class: 'wpsc-member wpsc-share-item', onclick: function () {
+				v.closeDialog();
+				v.openConv( c.id );
+				if ( kind === 'file' ) {
+					v.file.click();
+				}
+				if ( text ) {
+					v.input.value = text;
+					v.input.focus();
+				}
+			} }, [ avatar( c.avatar ), el( 'span', { class: 'wpsc-member-name', text: c.title } ) ] ) );
+		} );
+		v.dialog( t( 'share_to' ), [ list ] );
+		return true;
+	};
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', boot );

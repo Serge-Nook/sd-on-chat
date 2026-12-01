@@ -80,6 +80,18 @@ class WPSiteChat_Files {
 	 */
 	public static function store( $tmp, $name, $size, $user_id, $cid = 0, $uploaded = false ) {
 		global $wpdb;
+		/**
+		 * Lets an antivirus (e.g. ClamAV) reject a file: return WP_Error or false.
+		 *
+		 * @param true|WP_Error|false $ok      Result.
+		 * @param string              $tmp     Temporary path.
+		 * @param string              $name    Original name.
+		 * @param int                 $user_id Uploader.
+		 */
+		$scan = apply_filters( 'wpsitechat_scan_file', true, $tmp, $name, $user_id );
+		if ( true !== $scan ) {
+			return is_wp_error( $scan ) ? $scan : new WP_Error( 'wpsitechat_virus', __( 'The file was rejected by the virus scanner.', 'sd-on-chat' ), array( 'status' => 415 ) );
+		}
 		$max = (float) WPSiteChat_Settings::get( 'max_file_mb' ) * MB_IN_BYTES;
 		if ( $max > 0 && $size > $max ) {
 			/* translators: %s: size in MB. */
