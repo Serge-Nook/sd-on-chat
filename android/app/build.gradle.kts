@@ -14,8 +14,8 @@ android {
         applicationId = "ru.sdon.chat"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
         manifestPlaceholders["cleartext"] = siteUrl.startsWith("http://").toString()
     }
