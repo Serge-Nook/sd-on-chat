@@ -2581,7 +2581,12 @@
 				v.closeDialog();
 				v.openConv( c.id );
 				if ( kind === 'file' ) {
+					var accept = v.file.getAttribute( 'accept' ) || '';
+					v.file.setAttribute( 'accept', 'image/*,.sdonshare' );
 					v.file.click();
+					setTimeout( function () {
+						v.file.setAttribute( 'accept', accept );
+					}, 0 );
 				}
 				if ( text ) {
 					v.input.value = text;

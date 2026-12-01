@@ -141,9 +141,11 @@ class MainActivity : Activity() {
             params: FileChooserParams
         ): Boolean {
             fileCallback?.onReceiveValue(null)
-            shareFile?.let {
-                shareFile = null
-                callback.onReceiveValue(arrayOf(it))
+            val fromShare = params.acceptTypes.any { it == SHARE_TOKEN }
+            val shared = shareFile
+            shareFile = null
+            if (fromShare && shared != null) {
+                callback.onReceiveValue(arrayOf(shared))
                 return true
             }
             fileCallback = callback
@@ -261,5 +263,6 @@ class MainActivity : Activity() {
         var foreground = false
         private const val REQ_FILE = 1001
         private const val REQ_NOTIFY = 1002
+        private const val SHARE_TOKEN = ".sdonshare"
     }
 }
