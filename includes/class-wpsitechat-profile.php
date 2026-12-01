@@ -233,8 +233,12 @@ class WPSiteChat_Profile {
 			'webp'     => 'image/webp',
 		);
 		$check = wp_check_filetype_and_ext( $file['tmp_name'], (string) $file['name'], $mimes );
-		if ( ! $check['type'] || ! @getimagesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- invalid images.
+		$info  = $check['type'] ? @getimagesize( $file['tmp_name'] ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- invalid images.
+		if ( ! $info ) {
 			return new WP_Error( 'wpsitechat_type', __( 'Upload a JPG, PNG, GIF or WebP image.', 'sd-on-chat' ), array( 'status' => 415 ) );
+		}
+		if ( (int) $info[0] * (int) $info[1] > WPSiteChat_Files::MAX_PIXELS ) {
+			return new WP_Error( 'wpsitechat_size', __( 'The image is too large.', 'sd-on-chat' ), array( 'status' => 413 ) );
 		}
 		$editor = wp_get_image_editor( $file['tmp_name'], array( 'mime_type' => $check['type'] ) );
 		if ( is_wp_error( $editor ) ) {

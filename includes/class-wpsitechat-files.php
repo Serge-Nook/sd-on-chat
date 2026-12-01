@@ -16,6 +16,8 @@ class WPSiteChat_Files {
 
 	const THUMB = 640;
 
+	const MAX_PIXELS = 40000000;
+
 	const INLINE_MIMES = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' );
 
 	/**
@@ -239,7 +241,7 @@ class WPSiteChat_Files {
 			'image/png'  => 'png',
 			'image/webp' => 'webp',
 		);
-		if ( ! isset( $ext[ $row->mime ] ) || max( (int) $row->width, (int) $row->height ) <= self::THUMB ) {
+		if ( ! isset( $ext[ $row->mime ] ) || max( (int) $row->width, (int) $row->height ) <= self::THUMB || (int) $row->width * (int) $row->height > self::MAX_PIXELS ) {
 			return '';
 		}
 		$thumb = self::dir() . '/' . $row->path . '.thumb.' . $ext[ $row->mime ];
