@@ -729,6 +729,9 @@ class WPSiteChat_REST {
 		if ( is_wp_error( $msg ) ) {
 			return $msg;
 		}
+		if ( ! WPSiteChat_Chats::is_participant( (int) $msg->conversation_id, get_current_user_id() ) ) {
+			return self::error( 'wpsitechat_forbidden', __( 'You are not a member of this chat.', 'sd-on-chat' ), 403 );
+		}
 		if ( 'system' === $msg->type || ! empty( $msg->deleted_at ) ) {
 			return self::error( 'wpsitechat_reaction', __( 'Unknown reaction.', 'sd-on-chat' ), 400 );
 		}
