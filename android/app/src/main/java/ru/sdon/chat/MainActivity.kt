@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private var shareFile: Uri? = null
     private var shareText: String? = null
     private var shareOffered = false
+    private var shareGen = 0
 
     private val site: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val appUrl: String = BuildConfig.SITE_URL.trimEnd('/') + "/?sdon_app=1"
@@ -81,12 +82,14 @@ class MainActivity : Activity() {
         val stream = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
         shareFile = null
         shareOffered = false
+        val gen = ++shareGen
         shareText = i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { stream == null }
         if (stream == null || i.type?.startsWith("image/") != true) return
         val type = i.type
         Thread {
             val copy = ShareProvider.copy(this, stream, type)
             runOnUiThread {
+                if (gen != shareGen) return@runOnUiThread
                 if (copy == null) {
                     Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
                 } else {
