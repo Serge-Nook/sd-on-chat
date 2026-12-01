@@ -1248,3 +1248,105 @@ msgstr "Реакции"
 
 msgid "Log out"
 msgstr "Выйти"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Users can change their nickname"
+msgstr "Пользователи могут менять ник"
+
+msgid "The nickname is the display name on the whole site."
+msgstr "Ник — это отображаемое имя на всём сайте."
+
+msgid "Users can upload an avatar"
+msgstr "Пользователи могут загружать аватар"
+
+msgid "The avatar replaces Gravatar and social network avatars on the whole site."
+msgstr "Аватар заменяет Gravatar и аватар из соцсети на всём сайте."
+
+msgid "One change per, hours"
+msgstr "Одна смена раз в, часов"
+
+msgid "Separately for the nickname and the avatar. 0 — no limit. Administrators are not limited."
+msgstr "Отдельно для ника и аватара. 0 — без ограничений. На администраторов не действует."
+
+msgid "Maximum avatar file size, KB"
+msgstr "Максимальный размер файла аватара, КБ"
+
+msgid "0 — the attachment size limit."
+msgstr "0 — как лимит для вложений."
+
+msgid "Changed nickname"
+msgstr "Сменил ник"
+
+msgid "Changed avatar"
+msgstr "Сменил аватар"
+
+msgid "Reset nickname"
+msgstr "Сбросить ник"
+
+msgid "Reset avatar"
+msgstr "Сбросить аватар"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "Previous"
+msgstr "Предыдущее"
+
+msgid "Next"
+msgstr "Следующее"
+
+msgid "Image"
+msgstr "Изображение"
+
+msgid "Nickname"
+msgstr "Ник"
+
+msgid "Change avatar"
+msgstr "Сменить аватар"
+
+msgid "Remove avatar"
+msgstr "Удалить аватар"
+
+#, php-format
+msgid "Next change: %s"
+msgstr "Следующая смена: %s"
+
+msgid "Saved"
+msgstr "Сохранено"
+
+#, php-format
+msgid "You can change it again after %s."
+msgstr "Снова изменить можно после %s."
+
+msgid "Changing the nickname is disabled."
+msgstr "Смена ника отключена."
+
+msgid "The nickname must be 2 to 32 characters long."
+msgstr "Ник должен быть длиной от 2 до 32 символов."
+
+msgid "The nickname may contain letters, digits, spaces and . _ -"
+msgstr "Ник может содержать буквы, цифры, пробелы и . _ -"
+
+msgid "This nickname is not allowed."
+msgstr "Этот ник запрещён."
+
+msgid "This nickname is already taken."
+msgstr "Этот ник уже занят."
+
+msgid "Changing the avatar is disabled."
+msgstr "Смена аватара отключена."
+
+#, php-format
+msgid "The avatar must not be larger than %d KB."
+msgstr "Аватар должен быть не больше %d КБ."
+
+msgid "Upload a JPG, PNG, GIF or WebP image."
+msgstr "Загрузите изображение JPG, PNG, GIF или WebP."
+
+msgid "You cannot do this to another moderator."
+msgstr "Нельзя сделать это с другим модератором."
+
+msgid "Unknown action."
+msgstr "Неизвестное действие."

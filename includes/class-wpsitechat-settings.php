@@ -67,6 +67,10 @@ class WPSiteChat_Settings {
 			'guest_text'               => '',
 			'guest_button_text'        => '',
 			'guest_button_url'         => '',
+			'profile_nick'             => 1,
+			'profile_avatar'           => 1,
+			'profile_interval'         => 24,
+			'avatar_max_kb'            => 2048,
 		);
 	}
 

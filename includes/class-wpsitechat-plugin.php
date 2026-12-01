@@ -49,6 +49,7 @@ class WPSiteChat_Plugin {
 		add_action( 'wpsitechat_cron_cleanup', array( 'WPSiteChat_Notify', 'cleanup' ) );
 		add_action( 'admin_bar_menu', array( 'WPSiteChat_Notify', 'admin_bar' ), 90 );
 		WPSiteChat_Frontend::init();
+		WPSiteChat_Profile::init();
 		if ( is_admin() ) {
 			WPSiteChat_Admin::init();
 		}

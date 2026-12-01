@@ -1246,3 +1246,105 @@ msgstr ""
 
 msgid "Log out"
 msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "Users can change their nickname"
+msgstr ""
+
+msgid "The nickname is the display name on the whole site."
+msgstr ""
+
+msgid "Users can upload an avatar"
+msgstr ""
+
+msgid "The avatar replaces Gravatar and social network avatars on the whole site."
+msgstr ""
+
+msgid "One change per, hours"
+msgstr ""
+
+msgid "Separately for the nickname and the avatar. 0 — no limit. Administrators are not limited."
+msgstr ""
+
+msgid "Maximum avatar file size, KB"
+msgstr ""
+
+msgid "0 — the attachment size limit."
+msgstr ""
+
+msgid "Changed nickname"
+msgstr ""
+
+msgid "Changed avatar"
+msgstr ""
+
+msgid "Reset nickname"
+msgstr ""
+
+msgid "Reset avatar"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Nickname"
+msgstr ""
+
+msgid "Change avatar"
+msgstr ""
+
+msgid "Remove avatar"
+msgstr ""
+
+#, php-format
+msgid "Next change: %s"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+#, php-format
+msgid "You can change it again after %s."
+msgstr ""
+
+msgid "Changing the nickname is disabled."
+msgstr ""
+
+msgid "The nickname must be 2 to 32 characters long."
+msgstr ""
+
+msgid "The nickname may contain letters, digits, spaces and . _ -"
+msgstr ""
+
+msgid "This nickname is not allowed."
+msgstr ""
+
+msgid "This nickname is already taken."
+msgstr ""
+
+msgid "Changing the avatar is disabled."
+msgstr ""
+
+#, php-format
+msgid "The avatar must not be larger than %d KB."
+msgstr ""
+
+msgid "Upload a JPG, PNG, GIF or WebP image."
+msgstr ""
+
+msgid "You cannot do this to another moderator."
+msgstr ""
+
+msgid "Unknown action."
+msgstr ""

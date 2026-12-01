@@ -205,6 +205,25 @@ html.wpsc-fs-open,html.wpsc-fs-open body{overflow:hidden}
 .wpsc-chip{border:0;border-radius:999px;padding:3px 10px;background:var(--wpsc-accent);color:var(--wpsc-accent-text);font-size:12px}
 .wpsc-avatar-input{display:flex;align-items:center;gap:10px}
 .wpsc-group-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.wpsc-avatar-input{flex-wrap:wrap}
+.wpsc-profile{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--wpsc-border,rgba(127,127,127,.25))}
+.wpsc-profile-nick{display:flex;gap:8px;align-items:center}
+.wpsc-profile-nick .wpsc-field{flex:1;min-width:0}
+.wpsc-image{cursor:zoom-in}
+.wpsc-lightbox{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;background:rgba(0,0,0,.96);color:#fff;outline:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.wpsc-lb-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.6),transparent);position:relative;z-index:2}
+.wpsc-lb-count{font-size:13px;opacity:.8;white-space:nowrap}
+.wpsc-lb-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.wpsc-root .wpsc-lb-btn,.wpsc-root .wpsc-lb-nav{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-decoration:none}
+.wpsc-root .wpsc-lb-btn:hover,.wpsc-root .wpsc-lb-nav:hover{background:rgba(255,255,255,.25)}
+.wpsc-lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.wpsc-lightbox.is-zoomed .wpsc-lb-stage{cursor:grab}
+.wpsc-lb-img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .12s ease-out;pointer-events:none}
+.wpsc-lightbox.is-loading .wpsc-lb-img{filter:blur(1px)}
+.wpsc-root .wpsc-lb-nav{position:absolute;top:50%;margin-top:-20px;font-size:28px;line-height:1;z-index:2}
+.wpsc-lb-prev{left:10px}.wpsc-lb-next{right:10px}
+.wpsc-lb-nav[hidden]{display:none!important}
+@media (hover:none){.wpsc-root .wpsc-lb-nav{display:none}}
 .wpsc-info-head{display:flex;align-items:center;gap:12px}
 .wpsc-muted{color:var(--wpsc-muted);font-size:13px}
 .wpsc-radio,.wpsc-switch{display:flex;align-items:center;gap:8px;cursor:pointer}

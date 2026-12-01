@@ -25,6 +25,8 @@ class WPSiteChat_REST {
 		$routes = array(
 			'/poll'                           => array( array( 'GET', 'poll', $chat ) ),
 			'/me'                             => array( array( 'GET', 'me', $chat ), array( 'POST', 'save_me', $chat ) ),
+			'/me/avatar'                      => array( array( 'POST', 'upload_avatar', $chat ), array( 'DELETE', 'delete_avatar', $chat ) ),
+			'/users/(?P<user_id>\d+)/reset'   => array( array( 'POST', 'reset_profile', $mod ) ),
 			'/conversations'                  => array( array( 'GET', 'conversations', $chat ), array( 'POST', 'create_conversation', $chat ) ),
 			"/conversations/$id"              => array( array( 'GET', 'conversation', $chat ), array( 'POST,PUT,PATCH', 'update_conversation', $chat ), array( 'DELETE', 'delete_conversation', $chat ) ),
 			"/conversations/$id/participants" => array( array( 'GET', 'participants', $chat ), array( 'POST', 'add_participants', $chat ) ),
@@ -150,6 +152,7 @@ class WPSiteChat_REST {
 				'prefs'        => WPSiteChat_Access::prefs( $uid ),
 				'ban'          => WPSiteChat_Moderation::ban_info( WPSiteChat_Moderation::active_ban( $uid ) ),
 				'blocked'      => WPSiteChat_Moderation::blocked_ids( $uid ),
+				'profile'      => WPSiteChat_Profile::info( $uid ),
 			)
 		);
 	}
@@ -171,6 +174,16 @@ class WPSiteChat_REST {
 	 */
 	public static function save_me( WP_REST_Request $req ) {
 		$uid = get_current_user_id();
+		if ( null !== $req['name'] ) {
+			$ban = WPSiteChat_Moderation::active_ban( $uid );
+			if ( $ban ) {
+				return WPSiteChat_Moderation::ban_error( $ban );
+			}
+			$done = WPSiteChat_Profile::set_nick( $uid, (string) $req['name'] );
+			if ( is_wp_error( $done ) ) {
+				return $done;
+			}
+		}
 		if ( null !== $req['theme'] ) {
 			if ( WPSiteChat_Settings::get( 'lock_theme' ) ) {
 				return self::error( 'wpsitechat_theme_locked', __( 'The theme is fixed by the administrator.', 'sd-on-chat' ), 403 );
@@ -196,7 +209,82 @@ class WPSiteChat_REST {
 			}
 			update_user_meta( $uid, 'wpsitechat_recent_emoji', array_values( array_unique( $recent ) ) );
 		}
-		return rest_ensure_response( self::me_data() );
+		return self::fresh_me();
+	}
+
+	/**
+	 * Current user data with a fresh name and avatar.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private static function fresh_me() {
+		$uid  = get_current_user_id();
+		$data = self::me_data();
+		$user = get_userdata( $uid );
+		if ( $user ) {
+			$data['name']   = $user->display_name ? $user->display_name : $user->user_login;
+			$data['avatar'] = get_avatar_url( $uid, array( 'size' => 64 ) );
+		}
+		return rest_ensure_response( $data );
+	}
+
+	/**
+	 * POST /me/avatar — upload (multipart "file").
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function upload_avatar( WP_REST_Request $req ) {
+		$uid = get_current_user_id();
+		$ban = WPSiteChat_Moderation::active_ban( $uid );
+		if ( $ban ) {
+			return WPSiteChat_Moderation::ban_error( $ban );
+		}
+		$files = $req->get_file_params();
+		if ( empty( $files['file'] ) ) {
+			return self::error( 'wpsitechat_upload', __( 'The file could not be uploaded.', 'sd-on-chat' ), 400 );
+		}
+		if ( ! WPSiteChat_Rate::hit( 'avatar', 10, 600 ) ) {
+			return self::error( 'wpsitechat_rate', __( 'Too many requests.', 'sd-on-chat' ), 429 );
+		}
+		$done = WPSiteChat_Profile::set_avatar( $uid, $files['file'] );
+		return is_wp_error( $done ) ? $done : self::fresh_me();
+	}
+
+	/**
+	 * DELETE /me/avatar — back to the default avatar.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function delete_avatar() {
+		$uid = get_current_user_id();
+		WPSiteChat_Profile::remove_avatar( $uid, $uid );
+		return self::fresh_me();
+	}
+
+	/**
+	 * POST /users/{user_id}/reset — moderator resets nickname or avatar (what = nick|avatar).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function reset_profile( WP_REST_Request $req ) {
+		$target = absint( $req['user_id'] );
+		$me     = get_current_user_id();
+		if ( ! get_userdata( $target ) ) {
+			return self::error( 'wpsitechat_user', __( 'User not found.', 'sd-on-chat' ), 404 );
+		}
+		if ( $target !== $me && WPSiteChat_Access::is_moderator( $target ) && ! current_user_can( 'manage_options' ) ) {
+			return self::error( 'wpsitechat_forbidden', __( 'You cannot do this to another moderator.', 'sd-on-chat' ), 403 );
+		}
+		if ( 'nick' === $req['what'] ) {
+			WPSiteChat_Profile::reset_nick( $target, $me );
+		} elseif ( 'avatar' === $req['what'] ) {
+			WPSiteChat_Profile::remove_avatar( $target, $me );
+		} else {
+			return self::error( 'wpsitechat_bad', __( 'Unknown action.', 'sd-on-chat' ), 400 );
+		}
+		return rest_ensure_response( array( 'ok' => true ) );
 	}
 
 	/**

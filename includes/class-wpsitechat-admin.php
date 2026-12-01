@@ -71,6 +71,7 @@ class WPSiteChat_Admin {
 			'look'     => __( 'Appearance', 'sd-on-chat' ),
 			'stickers' => __( 'Stickers', 'sd-on-chat' ),
 			'notify'   => __( 'Notifications', 'sd-on-chat' ),
+			'profile'  => __( 'Profile', 'sd-on-chat' ),
 		);
 	}
 
@@ -138,6 +139,10 @@ class WPSiteChat_Admin {
 			'email_notifications'      => array( 'notify', 'bool', __( 'E-mail digests for offline users', 'sd-on-chat' ) ),
 			'email_delay'              => array( 'notify', 'number', __( 'Send after, minutes', 'sd-on-chat' ), __( 'Unread messages are combined into one e-mail.', 'sd-on-chat' ) ),
 			'email_global'             => array( 'notify', 'bool', __( 'Include the SD-ON general chat in e-mails', 'sd-on-chat' ) ),
+			'profile_nick'             => array( 'profile', 'bool', __( 'Users can change their nickname', 'sd-on-chat' ), __( 'The nickname is the display name on the whole site.', 'sd-on-chat' ) ),
+			'profile_avatar'           => array( 'profile', 'bool', __( 'Users can upload an avatar', 'sd-on-chat' ), __( 'The avatar replaces Gravatar and social network avatars on the whole site.', 'sd-on-chat' ) ),
+			'profile_interval'         => array( 'profile', 'number', __( 'One change per, hours', 'sd-on-chat' ), __( 'Separately for the nickname and the avatar. 0 — no limit. Administrators are not limited.', 'sd-on-chat' ) ),
+			'avatar_max_kb'            => array( 'profile', 'number', __( 'Maximum avatar file size, KB', 'sd-on-chat' ), __( '0 — the attachment size limit.', 'sd-on-chat' ) ),
 			'guest_text'               => array( 'guests', 'html', __( 'Invitation text', 'sd-on-chat' ), __( 'Basic HTML is allowed. Empty — default text.', 'sd-on-chat' ) ),
 			'guest_button_text'        => array( 'guests', 'text', __( 'Button text', 'sd-on-chat' ), __( 'Empty — «Log in / Register».', 'sd-on-chat' ) ),
 			'guest_button_url'         => array( 'guests', 'url', __( 'Button URL', 'sd-on-chat' ), __( 'Empty — the WordPress login page.', 'sd-on-chat' ) ),
@@ -407,6 +412,10 @@ class WPSiteChat_Admin {
 				'delete_message'   => __( 'Deleted a message', 'sd-on-chat' ),
 				'report_resolved'  => __( 'Resolved a report', 'sd-on-chat' ),
 				'report_dismissed' => __( 'Dismissed a report', 'sd-on-chat' ),
+				'nick'             => __( 'Changed nickname', 'sd-on-chat' ),
+				'avatar'           => __( 'Changed avatar', 'sd-on-chat' ),
+				'reset_nick'       => __( 'Reset nickname', 'sd-on-chat' ),
+				'reset_avatar'     => __( 'Reset avatar', 'sd-on-chat' ),
 			);
 			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Date', 'sd-on-chat' ) . '</th><th>' . esc_html__( 'Moderator', 'sd-on-chat' ) . '</th><th>' . esc_html__( 'Action', 'sd-on-chat' ) . '</th><th>' . esc_html__( 'User', 'sd-on-chat' ) . '</th><th>' . esc_html__( 'Details', 'sd-on-chat' ) . '</th></tr></thead><tbody>';
 			foreach ( WPSiteChat_Moderation::logs( 1, 200 ) as $row ) {

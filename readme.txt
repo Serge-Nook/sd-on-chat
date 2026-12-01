@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.1.7
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,13 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.2.0 =
+* New: images open in a lightbox over the chat: zoom (wheel, pinch, double tap), drag, arrows/swipe between the chat's images, download, Esc/Back to close.
+* New: large images are shown as 640 px previews in the message list; the original loads only in the lightbox. Previews of old images are created on first view.
+* New: profile in chat settings — users change their nickname (WordPress display name) and upload an avatar (square, 256 px) used on the whole site, including over Gravatar and social login avatars.
+* New: "Profile" settings tab — allow nickname/avatar changes, one change per N hours (default 24), maximum avatar size.
+* New: moderators can reset a user's nickname or avatar from the message menu; changes and resets are recorded in the moderation log.
 
 = 0.1.7 =
 * Fix: the app page without chat access can scroll down to Log out on short screens.

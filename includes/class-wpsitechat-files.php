@@ -14,6 +14,8 @@ class WPSiteChat_Files {
 
 	const FORBIDDEN_EXTENSIONS = array( 'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps', 'cgi', 'pl', 'py', 'rb', 'asp', 'aspx', 'jsp', 'sh', 'bash', 'exe', 'dll', 'bat', 'cmd', 'com', 'msi', 'scr', 'vbs', 'js', 'mjs', 'html', 'htm', 'xhtml', 'shtml', 'svg', 'svgz', 'xml', 'htaccess', 'ini', 'swf' );
 
+	const THUMB = 640;
+
 	const INLINE_MIMES = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' );
 
 	/**
@@ -169,6 +171,9 @@ class WPSiteChat_Files {
 		if ( file_exists( $path ) ) {
 			wp_delete_file( $path );
 		}
+		foreach ( (array) glob( $path . '.thumb.*' ) as $thumb ) {
+			wp_delete_file( $thumb );
+		}
 		$wpdb->delete( WPSiteChat_DB::table( 'files' ), array( 'id' => $id ) );
 	}
 
@@ -196,6 +201,7 @@ class WPSiteChat_Files {
 			'size'     => (int) $row->size,
 			'url'      => self::url( (int) $row->id ),
 			'is_image' => in_array( $row->mime, self::INLINE_MIMES, true ),
+			'thumb'    => in_array( $row->mime, self::INLINE_MIMES, true ) ? add_query_arg( 'size', 'thumb', self::url( (int) $row->id ) ) : '',
 			'width'    => (int) $row->width,
 			'height'   => (int) $row->height,
 		);
@@ -222,6 +228,33 @@ class WPSiteChat_Files {
 	}
 
 	/**
+	 * Reduced copy of a large image, created on first request; '' when the original should be used.
+	 *
+	 * @param object $row File row.
+	 * @return string Path.
+	 */
+	public static function thumb_path( $row ) {
+		$ext = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/webp' => 'webp',
+		);
+		if ( ! isset( $ext[ $row->mime ] ) || max( (int) $row->width, (int) $row->height ) <= self::THUMB ) {
+			return '';
+		}
+		$thumb = self::dir() . '/' . $row->path . '.thumb.' . $ext[ $row->mime ];
+		if ( is_file( $thumb ) ) {
+			return $thumb;
+		}
+		$editor = wp_get_image_editor( self::dir() . '/' . $row->path, array( 'mime_type' => $row->mime ) );
+		if ( is_wp_error( $editor ) || is_wp_error( $editor->resize( self::THUMB, self::THUMB, false ) ) ) {
+			return '';
+		}
+		$saved = $editor->save( $thumb, $row->mime );
+		return ( is_wp_error( $saved ) || empty( $saved['path'] ) || ! is_file( $saved['path'] ) ) ? '' : $saved['path'];
+	}
+
+	/**
 	 * Serves ?wpsitechat_file=ID.
 	 */
 	public static function maybe_serve() {
@@ -241,12 +274,19 @@ class WPSiteChat_Files {
 			exit;
 		}
 		$inline = in_array( $row->mime, self::INLINE_MIMES, true );
-		$name   = str_replace( array( '"', "\r", "\n" ), '', $row->name );
+		$mime   = $row->mime;
+		$thumb  = $inline && isset( $_GET['size'] ) && 'thumb' === $_GET['size'] ? self::thumb_path( $row ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $thumb ) {
+			$path = $thumb;
+			$type = wp_check_filetype( $thumb );
+			$mime = $type['type'] ? $type['type'] : $mime;
+		}
+		$name = str_replace( array( '"', "\r", "\n" ), '', $row->name );
 		while ( ob_get_level() ) {
 			ob_end_clean();
 		}
 		status_header( 200 );
-		header( 'Content-Type: ' . ( $inline ? $row->mime : 'application/octet-stream' ) );
+		header( 'Content-Type: ' . ( $inline ? $mime : 'application/octet-stream' ) );
 		header( 'Content-Length: ' . filesize( $path ) );
 		header( 'Content-Disposition: ' . ( $inline ? 'inline' : 'attachment' ) . '; filename="' . $name . '"; filename*=UTF-8\'\'' . rawurlencode( $row->name ) );
 		header( 'X-Content-Type-Options: nosniff' );

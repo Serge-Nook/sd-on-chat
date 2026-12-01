@@ -71,7 +71,7 @@
 		} );
 	}
 
-	function upload( file, conversationId, onProgress ) {
+	function upload( file, conversationId, onProgress, path ) {
 		return new Promise( function ( resolve, reject ) {
 			var xhr = new XMLHttpRequest();
 			var fd = new FormData();
@@ -79,7 +79,7 @@
 			if ( conversationId ) {
 				fd.append( 'conversation_id', conversationId );
 			}
-			xhr.open( 'POST', cfg.rest + 'files' );
+			xhr.open( 'POST', cfg.rest + ( path || 'files' ) );
 			xhr.setRequestHeader( 'X-WP-Nonce', cfg.nonce );
 			xhr.withCredentials = true;
 			if ( onProgress && xhr.upload ) {
@@ -152,6 +152,7 @@
 		collapse: 'M8 4h2v6H4V8h4zm6 0h2v4h4v2h-6zM4 14h6v6H8v-4H4zm10 0h6v2h-4v4h-2z',
 		reply: 'M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z',
 		chat: 'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z',
+		download: 'M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3V4zM5 18h14v2H5z',
 		close: 'M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z',
 		back: 'M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z',
 		send: 'M3 20.5v-6l8-2.5-8-2.5v-6L22 12z',

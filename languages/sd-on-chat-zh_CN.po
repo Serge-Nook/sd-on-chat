@@ -1246,3 +1246,105 @@ msgstr "表情反应"
 
 msgid "Log out"
 msgstr "退出登录"
+
+msgid "Profile"
+msgstr "个人资料"
+
+msgid "Users can change their nickname"
+msgstr "用户可以修改昵称"
+
+msgid "The nickname is the display name on the whole site."
+msgstr "昵称即全站显示名称。"
+
+msgid "Users can upload an avatar"
+msgstr "用户可以上传头像"
+
+msgid "The avatar replaces Gravatar and social network avatars on the whole site."
+msgstr "头像将在全站替换 Gravatar 和社交网络头像。"
+
+msgid "One change per, hours"
+msgstr "每次修改间隔（小时）"
+
+msgid "Separately for the nickname and the avatar. 0 — no limit. Administrators are not limited."
+msgstr "昵称和头像分别计算。0 — 不限制。管理员不受限制。"
+
+msgid "Maximum avatar file size, KB"
+msgstr "头像文件最大大小（KB）"
+
+msgid "0 — the attachment size limit."
+msgstr "0 — 与附件大小限制相同。"
+
+msgid "Changed nickname"
+msgstr "修改了昵称"
+
+msgid "Changed avatar"
+msgstr "修改了头像"
+
+msgid "Reset nickname"
+msgstr "重置昵称"
+
+msgid "Reset avatar"
+msgstr "重置头像"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Previous"
+msgstr "上一张"
+
+msgid "Next"
+msgstr "下一张"
+
+msgid "Image"
+msgstr "图片"
+
+msgid "Nickname"
+msgstr "昵称"
+
+msgid "Change avatar"
+msgstr "更换头像"
+
+msgid "Remove avatar"
+msgstr "删除头像"
+
+#, php-format
+msgid "Next change: %s"
+msgstr "下次可修改：%s"
+
+msgid "Saved"
+msgstr "已保存"
+
+#, php-format
+msgid "You can change it again after %s."
+msgstr "可在 %s 之后再次修改。"
+
+msgid "Changing the nickname is disabled."
+msgstr "已禁用修改昵称。"
+
+msgid "The nickname must be 2 to 32 characters long."
+msgstr "昵称长度必须为 2 到 32 个字符。"
+
+msgid "The nickname may contain letters, digits, spaces and . _ -"
+msgstr "昵称只能包含字母、数字、空格和 . _ -"
+
+msgid "This nickname is not allowed."
+msgstr "不允许使用此昵称。"
+
+msgid "This nickname is already taken."
+msgstr "此昵称已被占用。"
+
+msgid "Changing the avatar is disabled."
+msgstr "已禁用修改头像。"
+
+#, php-format
+msgid "The avatar must not be larger than %d KB."
+msgstr "头像不能超过 %d KB。"
+
+msgid "Upload a JPG, PNG, GIF or WebP image."
+msgstr "请上传 JPG、PNG、GIF 或 WebP 图片。"
+
+msgid "You cannot do this to another moderator."
+msgstr "不能对其他版主执行此操作。"
+
+msgid "Unknown action."
+msgstr "未知操作。"
