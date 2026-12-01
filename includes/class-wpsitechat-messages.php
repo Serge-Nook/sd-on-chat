@@ -343,6 +343,7 @@ class WPSiteChat_Messages {
 			array(
 				'body'       => $body,
 				'preview_id' => $preview,
+				'mentions'   => implode( ',', self::find_mentions( (int) $msg->conversation_id, $body, (int) $msg->sender_id ) ),
 				'edited_at'  => $now,
 				'updated_at' => $now,
 			),
