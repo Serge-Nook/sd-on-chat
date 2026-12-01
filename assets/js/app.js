@@ -2280,7 +2280,7 @@
 		document.addEventListener( 'keydown', this.lbKeys, true );
 		this.lightbox = box;
 		this.lbFocus = document.activeElement;
-		this.root.appendChild( box );
+		( document.fullscreenElement || document.webkitFullscreenElement || this.root ).appendChild( box );
 		show( idx );
 		box.focus();
 	};
