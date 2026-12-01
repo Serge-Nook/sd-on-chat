@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.3.1 =
+* Fix: only chat members can react to messages; preview images are served only to users who can read a message with that preview.
+* Fix: editing a message updates its mentions.
+* Fix: the Android check returns one entry per chat, so a busy chat no longer hides the others.
+* Android app 1.0.3: notifications are removed after logout; a canceled shared photo is no longer sent by the next attachment; shared photos are copied in the background (up to 30 MB).
 
 = 0.3.0 =
 * New: @mentions with autocomplete from chat members, highlighting and notifications (also in the SD-ON chat).
