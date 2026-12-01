@@ -1,0 +1,37 @@
+# Local WordPress for manual and integration testing: docker compose -f tests/docker-compose.yml up -d
+services:
+  db:
+    image: mirror.gcr.io/library/mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+  wp:
+    image: mirror.gcr.io/library/wordpress:php8.2-apache
+    depends_on: [db]
+    ports: ["8080:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - wp:/var/www/html
+      - ..:/var/www/html/wp-content/plugins/sd-on-chat
+  cli:
+    image: mirror.gcr.io/library/wordpress:cli-php8.2
+    depends_on: [wp]
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+    volumes:
+      - wp:/var/www/html
+      - ..:/var/www/html/wp-content/plugins/sd-on-chat
+    entrypoint: ["sleep", "infinity"]
+volumes:
+  wp:

@@ -1,0 +1,63 @@
+{
+ "collections": [
+  {
+   "id": "kolobki",
+   "items": [
+    "happy",
+    "laugh",
+    "wink",
+    "love",
+    "cool",
+    "sad",
+    "angry",
+    "surprised",
+    "thinking",
+    "sleep"
+   ]
+  },
+  {
+   "id": "cats",
+   "items": [
+    "ginger",
+    "grey",
+    "black",
+    "white",
+    "love",
+    "sleepy"
+   ]
+  },
+  {
+   "id": "hearts",
+   "items": [
+    "heart",
+    "hearts",
+    "sparkle",
+    "star",
+    "fire"
+   ]
+  },
+  {
+   "id": "party",
+   "items": [
+    "balloon",
+    "gift",
+    "confetti",
+    "cake",
+    "sun",
+    "rain",
+    "moon",
+    "snow"
+   ]
+  },
+  {
+   "id": "gestures",
+   "items": [
+    "check",
+    "cross",
+    "question",
+    "exclaim",
+    "idea"
+   ]
+  }
+ ]
+}
