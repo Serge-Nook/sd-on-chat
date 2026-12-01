@@ -73,7 +73,6 @@ class CheckJob : JobService() {
             val body = try {
                 if (conn.responseCode == 401) {
                     (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
-                    prefs.edit().putLong("after", 0).apply()
                     return
                 }
                 if (conn.responseCode != 200) return
