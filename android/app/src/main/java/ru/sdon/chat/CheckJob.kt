@@ -71,6 +71,11 @@ class CheckJob : JobService() {
             conn.setRequestProperty("User-Agent", "SDONChatApp/${BuildConfig.VERSION_NAME} (Android)")
             conn.setRequestProperty("Accept", "application/json")
             val body = try {
+                if (conn.responseCode == 401) {
+                    (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
+                    prefs.edit().putLong("after", 0).apply()
+                    return
+                }
                 if (conn.responseCode != 200) return
                 conn.inputStream.bufferedReader().use { it.readText() }
             } finally {

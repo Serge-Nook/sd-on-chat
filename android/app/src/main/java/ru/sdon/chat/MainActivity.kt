@@ -115,6 +115,7 @@ class MainActivity : Activity() {
 
         override fun onPageFinished(view: WebView, url: String) {
             if (url.contains("wp-login.php")) {
+                (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll()
                 view.evaluateJavascript(
                     "(function(){var r=document.getElementById('rememberme');if(r){r.checked=true;}})()",
                     null
