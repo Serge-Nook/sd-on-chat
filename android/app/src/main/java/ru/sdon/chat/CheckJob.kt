@@ -107,7 +107,7 @@ class CheckJob : JobService() {
                     .setContentTitle(last.optString("title"))
                     .setContentText(last.optString("sender") + ": " + last.optString("text"))
                     .setStyle(style)
-                    .setNumber(list.size)
+                    .setNumber(list.sumOf { it.optInt("count", 1) })
                     .setAutoCancel(true)
                     .setContentIntent(pi)
                 try {

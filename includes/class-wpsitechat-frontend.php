@@ -60,16 +60,23 @@ class WPSiteChat_Frontend {
 		if ( $after && WPSiteChat_Access::can_chat( $uid ) ) {
 			$hidden  = WPSiteChat_Chats::hidden_ids( $uid );
 			$blocked = WPSiteChat_Moderation::blocked_ids( $uid );
-			$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT m.* FROM %i m INNER JOIN %i p ON p.conversation_id = m.conversation_id AND p.user_id = %d INNER JOIN %i c ON c.id = m.conversation_id WHERE m.id > %d AND m.id > p.last_read_id AND m.sender_id <> %d AND m.deleted_at IS NULL AND m.type <> 'system' AND ( c.type <> 'global' OR FIND_IN_SET( %d, m.mentions ) ) ORDER BY m.id DESC LIMIT 20", WPSiteChat_DB::table( 'messages' ), WPSiteChat_DB::table( 'participants' ), $uid, WPSiteChat_DB::table( 'conversations' ), $after, $uid, $uid ) );
-			foreach ( $rows as $row ) {
-				if ( in_array( (int) $row->conversation_id, $hidden, true ) || in_array( (int) $row->sender_id, $blocked, true ) ) {
-					continue;
-				}
-				$conv    = WPSiteChat_Chats::get( (int) $row->conversation_id );
+			$skip    = '';
+			if ( $hidden ) {
+				$skip .= ' AND m.conversation_id NOT IN (' . WPSiteChat_DB::ids( $hidden ) . ')';
+			}
+			if ( $blocked ) {
+				$skip .= ' AND m.sender_id NOT IN (' . WPSiteChat_DB::ids( $blocked ) . ')';
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer lists.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.conversation_id, MAX(m.id) AS last_id, COUNT(*) AS n FROM %i m INNER JOIN %i p ON p.conversation_id = m.conversation_id AND p.user_id = %d INNER JOIN %i c ON c.id = m.conversation_id WHERE m.id > %d AND m.id > p.last_read_id AND m.sender_id <> %d AND m.deleted_at IS NULL AND m.type <> 'system' AND ( c.type <> 'global' OR FIND_IN_SET( %d, m.mentions ) )" . $skip . ' GROUP BY m.conversation_id ORDER BY last_id DESC LIMIT 30', WPSiteChat_DB::table( 'messages' ), WPSiteChat_DB::table( 'participants' ), $uid, WPSiteChat_DB::table( 'conversations' ), $after, $uid, $uid ) );
+			foreach ( $rows as $agg ) {
+				$row     = WPSiteChat_Messages::get( (int) $agg->last_id );
+				$conv    = WPSiteChat_Chats::get( (int) $agg->conversation_id );
 				$sender  = WPSiteChat_Access::user_card( (int) $row->sender_id );
 				$items[] = array(
 					'id'     => (int) $row->id,
 					'cid'    => (int) $row->conversation_id,
+					'count'  => (int) $agg->n,
 					'title'  => 'group' === $conv->type ? $conv->title : ( 'global' === $conv->type ? WPSiteChat_Settings::get( 'global_title' ) : $sender['name'] ),
 					'sender' => $sender['name'],
 					'text'   => WPSiteChat_Messages::plain( $row ),
