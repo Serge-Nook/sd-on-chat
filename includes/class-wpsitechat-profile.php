@@ -20,6 +20,8 @@ class WPSiteChat_Profile {
 	 */
 	public static function init() {
 		add_filter( 'pre_get_avatar_data', array( __CLASS__, 'avatar' ), 20, 2 );
+		add_action( 'delete_user', array( __CLASS__, 'delete_file' ) );
+		add_action( 'wpmu_delete_user', array( __CLASS__, 'delete_file' ) );
 	}
 
 	/**
@@ -265,7 +267,7 @@ class WPSiteChat_Profile {
 	 *
 	 * @param int $user_id User ID.
 	 */
-	private static function delete_file( $user_id ) {
+	public static function delete_file( $user_id ) {
 		$file = (string) get_user_meta( $user_id, 'wpsitechat_avatar', true );
 		if ( '' !== $file && is_file( self::dir() . '/' . basename( $file ) ) ) {
 			wp_delete_file( self::dir() . '/' . basename( $file ) );
