@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var shareFile: Uri? = null
     private var shareText: String? = null
+    private var shareOffered = false
 
     private val site: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val appUrl: String = BuildConfig.SITE_URL.trimEnd('/') + "/?sdon_app=1"
@@ -78,17 +79,34 @@ class MainActivity : Activity() {
         if (i?.action != Intent.ACTION_SEND) return
         @Suppress("DEPRECATION")
         val stream = i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-        shareFile = stream?.takeIf { i.type?.startsWith("image/") == true }?.let { ShareProvider.copy(this, it, i.type) }
-        if (stream != null && shareFile == null) Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
-        shareText = i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { shareFile == null }
+        shareFile = null
+        shareOffered = false
+        shareText = i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { stream == null }
+        if (stream == null || i.type?.startsWith("image/") != true) return
+        val type = i.type
+        Thread {
+            val copy = ShareProvider.copy(this, stream, type)
+            runOnUiThread {
+                if (copy == null) {
+                    Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    shareFile = copy
+                    offerShare()
+                }
+            }
+        }.start()
     }
 
     private fun offerShare() {
-        if (shareFile == null && shareText == null) return
+        if (shareOffered || (shareFile == null && shareText == null)) return
         val kind = if (shareFile != null) "file" else "text"
         val text = JSONObject.quote(shareText ?: "")
-        shareText = null
-        web.evaluateJavascript("(window.WPSiteChatShare&&window.WPSiteChatShare('$kind',$text))?1:0", null)
+        web.evaluateJavascript("(window.WPSiteChatShare&&window.WPSiteChatShare('$kind',$text))?1:0") { r ->
+            if (r == "1") {
+                shareOffered = true
+                shareText = null
+            }
+        }
     }
 
     private fun isSite(u: Uri): Boolean =

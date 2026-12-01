@@ -45,10 +45,25 @@ class ShareProvider : ContentProvider() {
             val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime ?: ctx.contentResolver.getType(src)) ?: "jpg"
             dir(ctx).listFiles()?.forEach { it.delete() }
             val out = File(dir(ctx), "shared-${System.currentTimeMillis()}.$ext")
-            ctx.contentResolver.openInputStream(src)!!.use { i -> out.outputStream().use { i.copyTo(it) } }
+            var total = 0L
+            ctx.contentResolver.openInputStream(src)!!.use { i ->
+                out.outputStream().use { o ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = i.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_BYTES) throw java.io.IOException("too large")
+                        o.write(buf, 0, n)
+                    }
+                }
+            }
             Uri.parse("content://${ctx.packageName}.share/${out.name}")
         } catch (e: Exception) {
+            dir(ctx).listFiles()?.forEach { it.delete() }
             null
         }
+
+        private const val MAX_BYTES = 30L * 1024 * 1024
     }
 }
