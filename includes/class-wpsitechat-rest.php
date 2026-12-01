@@ -271,7 +271,7 @@ class WPSiteChat_REST {
 	public static function reset_profile( WP_REST_Request $req ) {
 		$target = absint( $req['user_id'] );
 		$me     = get_current_user_id();
-		if ( ! get_userdata( $target ) ) {
+		if ( ! get_userdata( $target ) || ( is_multisite() && ! is_user_member_of_blog( $target ) ) ) {
 			return self::error( 'wpsitechat_user', __( 'User not found.', 'sd-on-chat' ), 404 );
 		}
 		if ( $target !== $me && WPSiteChat_Access::is_moderator( $target ) && ! current_user_can( 'manage_options' ) ) {
