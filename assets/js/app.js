@@ -2247,6 +2247,10 @@
 				apply();
 			}
 		} );
+		function inImage( e ) {
+			var r = img.getBoundingClientRect();
+			return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+		}
 		function up( e ) {
 			if ( start && z.s === 1 && ! pinch ) {
 				var dx = e.clientX - start.x;
@@ -2255,7 +2259,7 @@
 					show( idx + ( dx < 0 ? 1 : -1 ) );
 				} else if ( dy > 100 && Math.abs( dy ) > Math.abs( dx ) ) {
 					self.closeLightbox();
-				} else if ( Math.abs( dx ) < 6 && Math.abs( dy ) < 6 && e.target === stage && Date.now() - start.t < 400 ) {
+				} else if ( Math.abs( dx ) < 6 && Math.abs( dy ) < 6 && Date.now() - start.t < 400 && ! inImage( e ) ) {
 					self.closeLightbox();
 				}
 			}
