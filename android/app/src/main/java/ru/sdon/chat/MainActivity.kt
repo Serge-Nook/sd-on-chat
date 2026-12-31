@@ -68,8 +68,10 @@ class MainActivity : Activity() {
         if (state != null && web.restoreState(state) != null) {
             splash.visibility = View.GONE
         } else {
-            web.loadUrl(intent?.data?.takeIf { isSite(it) }?.toString() ?: appUrl)
+            web.loadUrl(targetUrl(intent) ?: appUrl)
+            UpdateChecker.check(this)
         }
+        Push.ensureChannel(this)
         CheckJob.schedule(this)
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
@@ -115,12 +117,23 @@ class MainActivity : Activity() {
     private fun isSite(u: Uri): Boolean =
         u.host.equals(site.host, ignoreCase = true) && (u.scheme == "https" || u.scheme == site.scheme)
 
+    private fun targetUrl(i: Intent?): String? {
+        i?.data?.takeIf { isSite(it) }?.let { return it.toString() }
+        val cid = i?.extras?.getString("cid")?.toIntOrNull()
+        if (cid != null && cid > 0) return "$appUrl&c=$cid"
+        return null
+    }
+
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val u = request.url
             if (u.scheme != "https" && u.scheme != "http") {
                 openExternal(u)
                 return true
+            }
+            if (isSite(u) && u.getQueryParameter("action") == "logout") {
+                Push.unregister(this@MainActivity, CookieManager.getInstance().getCookie(BuildConfig.SITE_URL.trimEnd('/')))
+                return false
             }
             if (isSite(u) && (u.getQueryParameter("sdon_app") != null || u.getQueryParameter("wpsitechat_file") != null)) {
                 return false
@@ -137,6 +150,7 @@ class MainActivity : Activity() {
         override fun onPageFinished(view: WebView, url: String) {
             if (url.contains("wp-login.php")) {
                 (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancelAll()
+                Push.clearRegistered(this@MainActivity)
                 view.evaluateJavascript(
                     "(function(){var r=document.getElementById('rememberme');if(r){r.checked=true;}})()",
                     null
@@ -144,7 +158,10 @@ class MainActivity : Activity() {
             }
             if (error.visibility != View.VISIBLE) splash.visibility = View.GONE
             CookieManager.getInstance().flush()
-            if (Uri.parse(url).getQueryParameter("sdon_app") != null) offerShare()
+            if (Uri.parse(url).getQueryParameter("sdon_app") != null) {
+                offerShare()
+                Push.sync(this@MainActivity)
+            }
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, err: WebResourceError) {
@@ -252,8 +269,8 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         takeShare(intent)
-        val target = intent.data?.takeIf { isSite(it) }
-        if (target != null) web.loadUrl(target.toString()) else offerShare()
+        val target = targetUrl(intent)
+        if (target != null) web.loadUrl(target) else offerShare()
     }
 
     override fun onResume() {

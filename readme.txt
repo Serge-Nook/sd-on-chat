@@ -3,7 +3,7 @@ Tags: chat, messenger, private messages, group chat, community
 Requires at least: 6.3
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,11 @@ No. Guests see an invitation with a login/registration button on pages with [wps
 Administrators and users with the wpsitechat_moderate capability (the "Chat moderator" role is created on activation).
 
 == Changelog ==
+
+= 0.4.0 =
+* New: Firebase Cloud Messaging (HTTP v1) push notifications for the Android app (configured via service account JSON in Settings → Notifications).
+* New: Android app update warning setting (latest version and optional warning text, without a download link).
+* Android app 1.1.0: Firebase push notifications (`ru.sdonchat`), startup new-version warning dialog.
 
 = 0.3.1 =
 * Fix: only chat members can react to messages; preview images are served only to users who can read a message with that preview.

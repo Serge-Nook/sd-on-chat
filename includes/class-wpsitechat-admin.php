@@ -140,6 +140,10 @@ class WPSiteChat_Admin {
 			'email_notifications'      => array( 'notify', 'bool', __( 'E-mail digests for offline users', 'sd-on-chat' ) ),
 			'email_delay'              => array( 'notify', 'number', __( 'Send after, minutes', 'sd-on-chat' ), __( 'Unread messages are combined into one e-mail.', 'sd-on-chat' ) ),
 			'email_global'             => array( 'notify', 'bool', __( 'Include the SD-ON general chat in e-mails', 'sd-on-chat' ) ),
+			'fcm_enabled'              => array( 'notify', 'bool', __( 'Firebase push notifications (Android)', 'sd-on-chat' ), __( 'Sends instant push notifications to the Android app via Firebase Cloud Messaging HTTP v1.', 'sd-on-chat' ) ),
+			'fcm_service_account'      => array( 'notify', 'fcm_json', __( 'Firebase service account JSON', 'sd-on-chat' ), __( 'Firebase Console → Project settings → Service accounts → Generate new private key. Paste the JSON file contents here.', 'sd-on-chat' ) ),
+			'android_latest_version'   => array( 'notify', 'text', __( 'Latest Android app version', 'sd-on-chat' ), __( 'Users with an older version see a warning to update (no download link). Leave empty to disable. Example: 1.2.0', 'sd-on-chat' ) ),
+			'android_update_message'   => array( 'notify', 'text', __( 'Update warning text', 'sd-on-chat' ), __( 'Optional. Empty — default warning without a link.', 'sd-on-chat' ) ),
 			'profile_nick'             => array( 'profile', 'bool', __( 'Users can change their nickname', 'sd-on-chat' ), __( 'The nickname is the display name on the whole site.', 'sd-on-chat' ) ),
 			'profile_avatar'           => array( 'profile', 'bool', __( 'Users can upload an avatar', 'sd-on-chat' ), __( 'The avatar replaces Gravatar and social network avatars on the whole site.', 'sd-on-chat' ) ),
 			'profile_interval'         => array( 'profile', 'number', __( 'One change per, hours', 'sd-on-chat' ), __( 'Separately for the nickname and the avatar. 0 — no limit. Administrators are not limited.', 'sd-on-chat' ) ),
@@ -190,6 +194,11 @@ class WPSiteChat_Admin {
 	 * Saved notice.
 	 */
 	private static function notice() {
+		$err = get_transient( 'wpsitechat_admin_error_' . get_current_user_id() );
+		if ( is_string( $err ) && '' !== $err ) {
+			delete_transient( 'wpsitechat_admin_error_' . get_current_user_id() );
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( $err ) . '</p></div>';
+		}
 		if ( isset( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Saved.', 'sd-on-chat' ) . '</p></div>';
 		}
@@ -235,6 +244,18 @@ class WPSiteChat_Admin {
 					foreach ( $f[4] as $opt => $label ) {
 						echo '<label style="display:block"><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $opt ) . '"' . checked( in_array( $opt, (array) $val, true ), true, false ) . '> ' . esc_html( $label ) . '</label>';
 					}
+					break;
+				case 'fcm_json':
+					$st = WPSiteChat_Push::status();
+					if ( $st['configured'] ) {
+						/* translators: 1: Firebase project ID, 2: service account e-mail, 3: registered device count. */
+						echo '<p style="margin-top:0"><strong>' . esc_html__( 'Configured', 'sd-on-chat' ) . ':</strong> ' . esc_html( sprintf( __( 'project %1$s (%2$s), devices: %3$d', 'sd-on-chat' ), $st['project_id'], $st['client_email'], $st['tokens'] ) ) . '</p>';
+						echo '<p><label><input type="checkbox" name="wpsitechat_clear_fcm" value="1"> ' . esc_html__( 'Remove saved Firebase key', 'sd-on-chat' ) . '</label></p>';
+					} else {
+						/* translators: %d: registered device count. */
+						echo '<p style="margin-top:0">' . esc_html( sprintf( __( 'Not configured. Registered devices: %d', 'sd-on-chat' ), $st['tokens'] ) ) . '</p>';
+					}
+					echo '<textarea class="large-text code" rows="5" id="wpsc-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" placeholder="' . esc_attr__( 'Paste Firebase service account JSON to set or replace…', 'sd-on-chat' ) . '"></textarea>';
 					break;
 				case 'color':
 					echo '<input type="color" id="wpsc-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '">';
@@ -287,6 +308,18 @@ class WPSiteChat_Admin {
 					break;
 				case 'multi':
 					$new[ $key ] = array_values( array_intersect( array_map( 'sanitize_key', (array) $raw ), array_map( 'strval', array_keys( $f[4] ) ) ) );
+					break;
+				case 'fcm_json':
+					if ( ! empty( $_POST['wpsitechat_clear_fcm'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above.
+						$new[ $key ] = '';
+					} elseif ( '' !== trim( (string) $raw ) ) {
+						$parsed = WPSiteChat_Push::parse_service_account( (string) $raw );
+						if ( is_wp_error( $parsed ) ) {
+							set_transient( 'wpsitechat_admin_error_' . get_current_user_id(), $parsed->get_error_message(), 60 );
+						} else {
+							$new[ $key ] = wp_json_encode( $parsed );
+						}
+					}
 					break;
 				case 'color':
 					$color       = sanitize_hex_color( (string) $raw );

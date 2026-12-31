@@ -1384,3 +1384,57 @@ msgstr ""
 
 msgid "Only chat admins can pin messages."
 msgstr ""
+
+msgid "Firebase service account must be valid JSON."
+msgstr ""
+
+msgid "The JSON is missing project_id, client_email or private_key."
+msgstr ""
+
+msgid "The PHP OpenSSL extension is required for Firebase push notifications."
+msgstr ""
+
+msgid "The private_key in the Firebase JSON is not a valid PEM key."
+msgstr ""
+
+msgid "Firebase push notifications (Android)"
+msgstr ""
+
+msgid "Sends instant push notifications to the Android app via Firebase Cloud Messaging HTTP v1."
+msgstr ""
+
+msgid "Firebase service account JSON"
+msgstr ""
+
+msgid "Firebase Console → Project settings → Service accounts → Generate new private key. Paste the JSON file contents here."
+msgstr ""
+
+msgid "Latest Android app version"
+msgstr ""
+
+msgid "Users with an older version see a warning to update (no download link). Leave empty to disable. Example: 1.2.0"
+msgstr ""
+
+msgid "Update warning text"
+msgstr ""
+
+msgid "Optional. Empty — default warning without a link."
+msgstr ""
+
+msgid "Configured"
+msgstr ""
+
+msgid "project %1$s (%2$s), devices: %3$d"
+msgstr ""
+
+msgid "Remove saved Firebase key"
+msgstr ""
+
+msgid "Not configured. Registered devices: %d"
+msgstr ""
+
+msgid "Paste Firebase service account JSON to set or replace…"
+msgstr ""
+
+msgid "Invalid push token."
+msgstr ""

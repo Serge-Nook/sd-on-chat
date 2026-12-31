@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Install {
 
-	const DB_VERSION = '4';
+	const DB_VERSION = '5';
 
 	/**
 	 * Activation hook.
@@ -61,6 +61,7 @@ class WPSiteChat_Install {
 			'blocks'        => WPSiteChat_DB::table( 'blocks' ),
 			'modlog'        => WPSiteChat_DB::table( 'modlog' ),
 			'reactions'     => WPSiteChat_DB::table( 'reactions' ),
+			'push_tokens'   => WPSiteChat_DB::table( 'push_tokens' ),
 		);
 
 		$sql = "CREATE TABLE {$t['conversations']} (
@@ -189,6 +190,18 @@ class WPSiteChat_Install {
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY created_at (created_at)
+		) $c;
+		CREATE TABLE {$t['push_tokens']} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL,
+			token varchar(255) NOT NULL,
+			platform varchar(16) NOT NULL DEFAULT 'android',
+			app_version varchar(32) NOT NULL DEFAULT '',
+			updated_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY token (token),
+			KEY user_id (user_id),
+			KEY updated_at (updated_at)
 		) $c;";
 
 		dbDelta( $sql );

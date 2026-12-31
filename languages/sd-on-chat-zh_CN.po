@@ -1384,3 +1384,57 @@ msgstr "图片过大。"
 
 msgid "Only chat admins can pin messages."
 msgstr "只有聊天管理员可以置顶消息。"
+
+msgid "Firebase service account must be valid JSON."
+msgstr "Firebase 服务账号必须是有效的 JSON。"
+
+msgid "The JSON is missing project_id, client_email or private_key."
+msgstr "JSON 缺少 project_id、client_email 或 private_key。"
+
+msgid "The PHP OpenSSL extension is required for Firebase push notifications."
+msgstr "Firebase 推送通知需要 PHP OpenSSL 扩展。"
+
+msgid "The private_key in the Firebase JSON is not a valid PEM key."
+msgstr "Firebase JSON 中的 private_key 不是有效的 PEM 密钥。"
+
+msgid "Firebase push notifications (Android)"
+msgstr "Firebase 推送通知（Android）"
+
+msgid "Sends instant push notifications to the Android app via Firebase Cloud Messaging HTTP v1."
+msgstr "通过 Firebase Cloud Messaging HTTP v1 向 Android 应用发送即时推送通知。"
+
+msgid "Firebase service account JSON"
+msgstr "Firebase 服务账号 JSON"
+
+msgid "Firebase Console → Project settings → Service accounts → Generate new private key. Paste the JSON file contents here."
+msgstr "Firebase Console → 项目设置 → 服务账号 → 生成新的私钥。将 JSON 文件内容粘贴到此处。"
+
+msgid "Latest Android app version"
+msgstr "最新 Android 应用版本"
+
+msgid "Users with an older version see a warning to update (no download link). Leave empty to disable. Example: 1.2.0"
+msgstr "使用旧版本的用户将看到更新提示（不含下载链接）。留空则关闭。示例：1.2.0"
+
+msgid "Update warning text"
+msgstr "更新提示文本"
+
+msgid "Optional. Empty — default warning without a link."
+msgstr "可选。留空则使用默认无链接提示。"
+
+msgid "Configured"
+msgstr "已配置"
+
+msgid "project %1$s (%2$s), devices: %3$d"
+msgstr "项目 %1$s (%2$s)，设备数：%3$d"
+
+msgid "Remove saved Firebase key"
+msgstr "删除已保存的 Firebase 密钥"
+
+msgid "Not configured. Registered devices: %d"
+msgstr "未配置。已注册设备：%d"
+
+msgid "Paste Firebase service account JSON to set or replace…"
+msgstr "粘贴 Firebase 服务账号 JSON 以设置或替换…"
+
+msgid "Invalid push token."
+msgstr "无效的推送令牌。"

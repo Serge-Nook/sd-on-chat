@@ -26,6 +26,7 @@ class WPSiteChat_REST {
 			'/poll'                           => array( array( 'GET', 'poll', $chat ) ),
 			'/me'                             => array( array( 'GET', 'me', $chat ), array( 'POST', 'save_me', $chat ) ),
 			'/me/avatar'                      => array( array( 'POST', 'upload_avatar', $chat ), array( 'DELETE', 'delete_avatar', $chat ) ),
+			'/push/token'                     => array( array( 'POST', 'register_push_token', $chat ), array( 'DELETE', 'unregister_push_token', $chat ) ),
 			'/users/(?P<user_id>\d+)/reset'   => array( array( 'POST', 'reset_profile', $mod ) ),
 			'/conversations'                  => array( array( 'GET', 'conversations', $chat ), array( 'POST', 'create_conversation', $chat ) ),
 			"/conversations/$id"              => array( array( 'GET', 'conversation', $chat ), array( 'POST,PUT,PATCH', 'update_conversation', $chat ), array( 'DELETE', 'delete_conversation', $chat ) ),
@@ -1045,5 +1046,30 @@ class WPSiteChat_REST {
 			);
 		}
 		return rest_ensure_response( $out );
+	}
+
+	/**
+	 * POST /push/token.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function register_push_token( WP_REST_Request $req ) {
+		$ok = WPSiteChat_Push::register_token( get_current_user_id(), (string) $req['token'], (string) $req['version'] );
+		if ( ! $ok ) {
+			return self::error( 'wpsitechat_push_token', __( 'Invalid push token.', 'sd-on-chat' ), 400 );
+		}
+		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	/**
+	 * DELETE /push/token.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 * @return WP_REST_Response
+	 */
+	public static function unregister_push_token( WP_REST_Request $req ) {
+		WPSiteChat_Push::unregister_token( get_current_user_id(), (string) $req['token'] );
+		return rest_ensure_response( array( 'ok' => true ) );
 	}
 }

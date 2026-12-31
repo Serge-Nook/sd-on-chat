@@ -1386,3 +1386,57 @@ msgstr "Изображение слишком большое."
 
 msgid "Only chat admins can pin messages."
 msgstr "Закреплять сообщения могут только администраторы чата."
+
+msgid "Firebase service account must be valid JSON."
+msgstr "Сервисный аккаунт Firebase должен быть корректным JSON."
+
+msgid "The JSON is missing project_id, client_email or private_key."
+msgstr "В JSON отсутствуют поля project_id, client_email или private_key."
+
+msgid "The PHP OpenSSL extension is required for Firebase push notifications."
+msgstr "Для push-уведомлений Firebase требуется расширение PHP OpenSSL."
+
+msgid "The private_key in the Firebase JSON is not a valid PEM key."
+msgstr "Поле private_key в JSON Firebase не является корректным PEM-ключом."
+
+msgid "Firebase push notifications (Android)"
+msgstr "Push-уведомления Firebase (Android)"
+
+msgid "Sends instant push notifications to the Android app via Firebase Cloud Messaging HTTP v1."
+msgstr "Отправляет мгновенные push-уведомления в Android-приложение через Firebase Cloud Messaging HTTP v1."
+
+msgid "Firebase service account JSON"
+msgstr "JSON сервисного аккаунта Firebase"
+
+msgid "Firebase Console → Project settings → Service accounts → Generate new private key. Paste the JSON file contents here."
+msgstr "Firebase Console → Настройки проекта → Сервисные аккаунты → Создать новый закрытый ключ. Вставьте сюда содержимое JSON-файла."
+
+msgid "Latest Android app version"
+msgstr "Актуальная версия Android-приложения"
+
+msgid "Users with an older version see a warning to update (no download link). Leave empty to disable. Example: 1.2.0"
+msgstr "Пользователи более старой версии увидят предупреждение о необходимости обновиться (без ссылки). Оставьте пустым, чтобы отключить. Пример: 1.2.0"
+
+msgid "Update warning text"
+msgstr "Текст предупреждения об обновлении"
+
+msgid "Optional. Empty — default warning without a link."
+msgstr "Необязательно. Если пусто — стандартное предупреждение без ссылки."
+
+msgid "Configured"
+msgstr "Настроено"
+
+msgid "project %1$s (%2$s), devices: %3$d"
+msgstr "проект %1$s (%2$s), устройств: %3$d"
+
+msgid "Remove saved Firebase key"
+msgstr "Удалить сохранённый ключ Firebase"
+
+msgid "Not configured. Registered devices: %d"
+msgstr "Не настроено. Зарегистрировано устройств: %d"
+
+msgid "Paste Firebase service account JSON to set or replace…"
+msgstr "Вставьте JSON сервисного аккаунта Firebase, чтобы задать или заменить…"
+
+msgid "Invalid push token."
+msgstr "Некорректный push-токен."

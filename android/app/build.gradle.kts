@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 val siteUrl = (project.findProperty("siteUrl") as String?) ?: "https://sd-on.ru"
@@ -11,11 +12,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ru.sdon.chat"
+        applicationId = "ru.sdonchat"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.1.0"
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
         manifestPlaceholders["cleartext"] = siteUrl.startsWith("http://").toString()
     }
@@ -51,4 +52,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

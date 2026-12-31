@@ -93,6 +93,51 @@ class WPSiteChat_Frontend {
 	}
 
 	/**
+	 * Public JSON with the latest Android app version for update warnings: /?sdon_app=version.
+	 */
+	public static function app_version() {
+		wp_send_json(
+			array(
+				'latest_version' => trim( (string) WPSiteChat_Settings::get( 'android_latest_version' ) ),
+				'message'        => trim( (string) WPSiteChat_Settings::get( 'android_update_message' ) ),
+			)
+		);
+	}
+
+	/**
+	 * Registers or removes an Android FCM push token: POST /?sdon_app=push.
+	 */
+	public static function app_push() {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+		if ( 'POST' !== $method ) {
+			wp_send_json( array( 'ok' => false ), 405 );
+		}
+		$header = isset( $_SERVER['HTTP_X_SDON_APP'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_SDON_APP'] ) ) ) : '';
+		if ( '1' !== $header ) {
+			wp_send_json( array( 'ok' => false ), 403 );
+		}
+		$uid = get_current_user_id();
+		if ( ! $uid ) {
+			wp_send_json( array( 'login' => false ), 401 );
+		}
+		if ( ! WPSiteChat_Access::can_chat( $uid ) ) {
+			wp_send_json( array( 'ok' => false ), 403 );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- authenticated via session cookie + custom X-SDON-App header.
+		$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : 'register';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- authenticated via session cookie + custom X-SDON-App header.
+		$token = isset( $_POST['token'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['token'] ) ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- authenticated via session cookie + custom X-SDON-App header.
+		$version = isset( $_POST['version'] ) ? sanitize_text_field( wp_unslash( $_POST['version'] ) ) : '';
+		if ( 'unregister' === $action ) {
+			WPSiteChat_Push::unregister_token( $uid, $token );
+			wp_send_json( array( 'ok' => true ) );
+		}
+		$ok = WPSiteChat_Push::register_token( $uid, $token, $version );
+		wp_send_json( array( 'ok' => $ok ), $ok ? 200 : 400 );
+	}
+
+	/**
 	 * Android app page (?sdon_app=1).
 	 */
 	public static function app_page() {
@@ -101,8 +146,15 @@ class WPSiteChat_Frontend {
 			return;
 		}
 		nocache_headers();
-		if ( 'check' === $_GET['sdon_app'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
+		$mode = sanitize_key( wp_unslash( $_GET['sdon_app'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'check' === $mode ) {
 			self::app_check();
+		}
+		if ( 'version' === $mode ) {
+			self::app_version();
+		}
+		if ( 'push' === $mode ) {
+			self::app_push();
 		}
 		header( "Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'" );
 		$url = self::app_url();

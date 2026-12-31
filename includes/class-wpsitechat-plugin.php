@@ -48,6 +48,7 @@ class WPSiteChat_Plugin {
 		add_filter( 'cron_schedules', array( 'WPSiteChat_Notify', 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- 5 minutes.
 		add_action( 'wpsitechat_cron_notify', array( 'WPSiteChat_Notify', 'send_digests' ) );
 		add_action( 'wpsitechat_cron_cleanup', array( 'WPSiteChat_Notify', 'cleanup' ) );
+		add_action( 'wpsitechat_message_sent', array( 'WPSiteChat_Push', 'on_message_sent' ), 20, 3 );
 		add_action( 'admin_bar_menu', array( 'WPSiteChat_Notify', 'admin_bar' ), 90 );
 		WPSiteChat_Frontend::init();
 		WPSiteChat_Profile::init();
@@ -83,6 +84,7 @@ class WPSiteChat_Plugin {
 		$wpdb->delete( WPSiteChat_DB::table( 'participants' ), array( 'user_id' => $user_id ) );
 		$wpdb->delete( WPSiteChat_DB::table( 'blocks' ), array( 'user_id' => $user_id ) );
 		$wpdb->delete( WPSiteChat_DB::table( 'blocks' ), array( 'blocked_id' => $user_id ) );
+		WPSiteChat_Push::delete_user( $user_id );
 		WPSiteChat_DB::bump();
 	}
 }

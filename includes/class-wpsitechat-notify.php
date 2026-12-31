@@ -139,6 +139,7 @@ class WPSiteChat_Notify {
 			self::purge_older_than( $days );
 		}
 		WPSiteChat_Files::cleanup_orphans();
+		WPSiteChat_Push::cleanup_stale();
 		$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l LEFT JOIN %i m ON m.preview_id = l.id WHERE m.id IS NULL AND l.fetched_at < %s', WPSiteChat_DB::table( 'link_previews' ), WPSiteChat_DB::table( 'messages' ), WPSiteChat_DB::now( -30 * DAY_IN_SECONDS ) ) );
 	}
 

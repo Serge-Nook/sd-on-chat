@@ -43,8 +43,16 @@ class CheckJob : JobService() {
 
     companion object {
         private const val JOB_ID = 7001
-        private const val CHANNEL = "messages"
+        const val CHANNEL = "messages"
         private const val PREFS = "check"
+
+        fun advanceAfter(ctx: Context, mid: Long) {
+            if (mid <= 0) return
+            val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (mid > prefs.getLong("after", 0)) {
+                prefs.edit().putLong("after", mid).apply()
+            }
+        }
 
         fun schedule(ctx: Context) {
             val js = ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
@@ -88,10 +96,7 @@ class CheckJob : JobService() {
         }
 
         private fun notify(ctx: Context, items: org.json.JSONArray) {
-            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.channel_messages), NotificationManager.IMPORTANCE_DEFAULT))
-            }
+            val nm = Push.ensureChannel(ctx)
             val byChat = LinkedHashMap<Int, MutableList<JSONObject>>()
             for (i in items.length() - 1 downTo 0) {
                 val it = items.getJSONObject(i)
