@@ -317,63 +317,8 @@ class WPSiteChat_Push {
 			'text'   => (string) $text,
 		);
 		$url    = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode( $sa['project_id'] ) . '/messages:send';
-		$wp_px  = class_exists( 'WP_HTTP_Proxy' ) ? new WP_HTTP_Proxy() : null;
-		$proxy  = $wp_px && $wp_px->is_enabled() && $wp_px->send_through_proxy( $url );
-		if ( ! $proxy && count( $eligible ) > 1 && class_exists( 'WpOrg\\Requests\\Requests' ) ) {
-			self::send_batch( $url, $access_token, $eligible, $data );
-			return;
-		}
 		foreach ( $eligible as $device_token ) {
 			self::send_one( $url, $access_token, $device_token, $data );
-		}
-	}
-
-	/**
-	 * Sends FCM HTTP v1 data messages concurrently using Requests::request_multiple.
-	 *
-	 * @param string $url           FCM endpoint.
-	 * @param string $access_token  OAuth2 bearer token.
-	 * @param array  $device_tokens Target device tokens.
-	 * @param array  $data          String key-value data payload.
-	 */
-	private static function send_batch( $url, $access_token, array $device_tokens, array $data ) {
-		$headers  = array(
-			'Authorization' => 'Bearer ' . $access_token,
-			'Content-Type'  => 'application/json; charset=utf-8',
-		);
-		$requests = array();
-		foreach ( $device_tokens as $device_token ) {
-			$payload                   = array(
-				'message' => array(
-					'token'   => $device_token,
-					'data'    => $data,
-					'android' => array(
-						'priority' => 'HIGH',
-					),
-				),
-			);
-			$requests[ $device_token ] = array(
-				'url'     => $url,
-				'headers' => $headers,
-				'data'    => wp_json_encode( $payload ),
-				'type'    => 'POST',
-			);
-		}
-		$responses = WpOrg\Requests\Requests::request_multiple(
-			$requests,
-			array(
-				'timeout' => 3,
-			)
-		);
-		foreach ( $responses as $device_token => $res ) {
-			if ( ! is_object( $res ) || ! isset( $res->status_code ) ) {
-				continue;
-			}
-			$code = (int) $res->status_code;
-			$body = isset( $res->body ) ? (string) $res->body : '';
-			if ( 404 === $code || false !== strpos( $body, 'UNREGISTERED' ) || ( 400 === $code && false !== strpos( $body, 'not a valid FCM registration token' ) ) ) {
-				self::delete_token( (string) $device_token );
-			}
 		}
 	}
 
