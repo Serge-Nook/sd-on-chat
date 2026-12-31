@@ -31,16 +31,19 @@ class WPSiteChat_Push {
 		if ( ! $user_id || strlen( $token ) < 20 || strlen( $token ) > 255 || ! preg_match( '/^[A-Za-z0-9_:\-.]+$/', $token ) ) {
 			return false;
 		}
-		$table = WPSiteChat_DB::table( 'push_tokens' );
-		$now   = WPSiteChat_DB::now();
-		$ok    = $wpdb->query(
+		$table        = WPSiteChat_DB::table( 'push_tokens' );
+		$now          = WPSiteChat_DB::now();
+		$raw_session  = function_exists( 'wp_get_session_token' ) ? (string) wp_get_session_token() : '';
+		$session_hash = '' !== $raw_session ? hash( 'sha256', $raw_session ) : '';
+		$ok           = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO %i (user_id, token, platform, app_version, updated_at) VALUES (%d, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), app_version = VALUES(app_version), updated_at = VALUES(updated_at)',
+				'INSERT INTO %i (user_id, token, platform, app_version, session_hash, updated_at) VALUES (%d, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), app_version = VALUES(app_version), session_hash = VALUES(session_hash), updated_at = VALUES(updated_at)',
 				$table,
 				$user_id,
 				$token,
 				'android',
 				$app_version,
+				$session_hash,
 				$now
 			)
 		);
@@ -200,12 +203,14 @@ class WPSiteChat_Push {
 		}
 		$table = WPSiteChat_DB::table( 'push_tokens' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- integer list.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, token FROM %i WHERE user_id IN (' . WPSiteChat_DB::ids( $recipients ) . ') ORDER BY updated_at DESC LIMIT %d', $table, self::MAX_SEND_PER_MSG ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, token, session_hash FROM %i WHERE user_id IN (' . WPSiteChat_DB::ids( $recipients ) . ') ORDER BY updated_at DESC LIMIT %d', $table, self::MAX_SEND_PER_MSG ) );
 		if ( ! $rows ) {
 			return;
 		}
 		$eligible = array();
 		$checked  = array();
+		$sessions = array();
+		$now_ts   = time();
 		foreach ( $rows as $r ) {
 			$uid = (int) $r->user_id;
 			if ( ! array_key_exists( $uid, $checked ) ) {
@@ -213,9 +218,21 @@ class WPSiteChat_Push {
 					&& ! in_array( (int) $cid, WPSiteChat_Chats::hidden_ids( $uid ), true )
 					&& ! in_array( (int) $sender_id, WPSiteChat_Moderation::blocked_ids( $uid ), true );
 			}
-			if ( $checked[ $uid ] ) {
-				$eligible[] = (string) $r->token;
+			if ( ! $checked[ $uid ] ) {
+				continue;
 			}
+			$shash = isset( $r->session_hash ) ? (string) $r->session_hash : '';
+			if ( '' !== $shash ) {
+				if ( ! array_key_exists( $uid, $sessions ) ) {
+					$meta             = get_user_meta( $uid, 'session_tokens', true );
+					$sessions[ $uid ] = is_array( $meta ) ? $meta : array();
+				}
+				if ( empty( $sessions[ $uid ][ $shash ] ) || ( isset( $sessions[ $uid ][ $shash ]['expiration'] ) && (int) $sessions[ $uid ][ $shash ]['expiration'] < $now_ts ) ) {
+					self::delete_token( (string) $r->token );
+					continue;
+				}
+			}
+			$eligible[] = (string) $r->token;
 		}
 		if ( ! $eligible ) {
 			return;

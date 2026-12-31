@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPSiteChat_Install {
 
-	const DB_VERSION = '5';
+	const DB_VERSION = '6';
 
 	/**
 	 * Activation hook.
@@ -197,6 +197,7 @@ class WPSiteChat_Install {
 			token varchar(255) NOT NULL,
 			platform varchar(16) NOT NULL DEFAULT 'android',
 			app_version varchar(32) NOT NULL DEFAULT '',
+			session_hash varchar(64) NOT NULL DEFAULT '',
 			updated_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY token (token),
