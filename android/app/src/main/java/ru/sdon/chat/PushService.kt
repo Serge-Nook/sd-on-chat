@@ -16,7 +16,7 @@ class PushService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val data = message.data
         val mid = data["mid"]?.toLongOrNull() ?: 0L
-        if (mid > 0) CheckJob.advanceAfter(applicationContext, mid)
+        if (mid > 0) CheckJob.markPushed(applicationContext, mid)
         if (MainActivity.foreground) return
         val base = BuildConfig.SITE_URL.trimEnd('/')
         val cookie = CookieManager.getInstance().getCookie(base)

@@ -45,13 +45,21 @@ class CheckJob : JobService() {
         private const val JOB_ID = 7001
         const val CHANNEL = "messages"
         private const val PREFS = "check"
+        private const val KEY_PUSHED = "pushed_mids"
 
-        fun advanceAfter(ctx: Context, mid: Long) {
+        /** Records a message ID already handled by FCM without moving the shared polling cursor. */
+        fun markPushed(ctx: Context, mid: Long) {
             if (mid <= 0) return
             val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            if (mid > prefs.getLong("after", 0)) {
-                prefs.edit().putLong("after", mid).apply()
-            }
+            val after = prefs.getLong("after", 0)
+            if (mid <= after) return
+            val set = (prefs.getStringSet(KEY_PUSHED, emptySet()) ?: emptySet())
+                .mapNotNull { it.toLongOrNull() }
+                .filter { it > after }
+                .toMutableSet()
+            set.add(mid)
+            val trimmed = set.sortedDescending().take(50).map { it.toString() }.toSet()
+            prefs.edit().putStringSet(KEY_PUSHED, trimmed).apply()
         }
 
         fun schedule(ctx: Context) {
@@ -91,15 +99,23 @@ class CheckJob : JobService() {
             val json = JSONObject(body)
             val max = json.optLong("max_id", after)
             val items = json.optJSONArray("items")
-            if (items != null && items.length() > 0) notify(ctx, items)
-            if (max > after) prefs.edit().putLong("after", max).apply()
+            val pushed = (prefs.getStringSet(KEY_PUSHED, emptySet()) ?: emptySet())
+                .mapNotNull { it.toLongOrNull() }
+                .toSet()
+            if (items != null && items.length() > 0) notify(ctx, items, pushed)
+            if (max > after) {
+                val remaining = pushed.filter { it > max }.map { it.toString() }.toSet()
+                prefs.edit().putLong("after", max).putStringSet(KEY_PUSHED, remaining).apply()
+            }
         }
 
-        private fun notify(ctx: Context, items: org.json.JSONArray) {
+        private fun notify(ctx: Context, items: org.json.JSONArray, pushed: Set<Long>) {
             val nm = Push.ensureChannel(ctx)
             val byChat = LinkedHashMap<Int, MutableList<JSONObject>>()
             for (i in items.length() - 1 downTo 0) {
                 val it = items.getJSONObject(i)
+                val id = it.optLong("id", 0L)
+                if (id > 0 && pushed.contains(id)) continue
                 byChat.getOrPut(it.getInt("cid")) { mutableListOf() }.add(it)
             }
             for ((cid, list) in byChat) {

@@ -122,7 +122,7 @@ object Push {
     }
 
     fun showNotification(ctx: Context, cid: Int, title: String, sender: String, text: String, mid: Long) {
-        if (mid > 0) CheckJob.advanceAfter(ctx, mid)
+        if (mid > 0) CheckJob.markPushed(ctx, mid)
         val nm = ensureChannel(ctx)
         val target = if (cid > 0) {
             BuildConfig.SITE_URL.trimEnd('/') + "/?sdon_app=1&c=$cid"
