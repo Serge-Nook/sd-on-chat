@@ -317,7 +317,8 @@ class WPSiteChat_Push {
 			'text'   => (string) $text,
 		);
 		$url    = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode( $sa['project_id'] ) . '/messages:send';
-		if ( count( $eligible ) > 1 && class_exists( 'WpOrg\\Requests\\Requests' ) ) {
+		$proxy  = class_exists( 'WP_HTTP_Proxy' ) && ( new WP_HTTP_Proxy() )->send_through_proxy( $url );
+		if ( ! $proxy && count( $eligible ) > 1 && class_exists( 'WpOrg\\Requests\\Requests' ) ) {
 			self::send_batch( $url, $access_token, $eligible, $data );
 			return;
 		}
