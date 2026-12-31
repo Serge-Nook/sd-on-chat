@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SD-ON 聊天</string>
+    <string name="offline">无法连接到 sd-on.ru</string>
+    <string name="offline_hint">请检查网络连接并重试。</string>
+    <string name="retry">重试</string>
+    <string name="downloading">正在下载…</string>
+    <string name="no_app">没有可打开此链接的应用</string>
+    <string name="channel_messages">新消息</string>
+    <string name="share_failed">无法读取分享的文件</string>
+    <string name="update_title">有新版本可用</string>
+    <string name="update_message">应用已发布新版本（%1$s），建议更新。</string>
+    <string name="update_ok">知道了</string>
+</resources>
