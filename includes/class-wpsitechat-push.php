@@ -16,6 +16,20 @@ class WPSiteChat_Push {
 	const MAX_SEND_PER_MSG    = 50;
 
 	/**
+	 * Queued message notifications to flush after the HTTP response.
+	 *
+	 * @var array
+	 */
+	private static $queue = array();
+
+	/**
+	 * Whether the shutdown flush hook has been registered.
+	 *
+	 * @var bool
+	 */
+	private static $shutdown_hooked = false;
+
+	/**
 	 * Registers or refreshes a device FCM token for a user.
 	 *
 	 * @param int    $user_id     User ID.
@@ -172,13 +186,53 @@ class WPSiteChat_Push {
 	}
 
 	/**
-	 * Sends push notifications for a newly created message.
+	 * Queues push notifications for a newly created message to run after the HTTP response.
 	 *
 	 * @param int $msg_id    Message ID.
 	 * @param int $cid       Conversation ID.
 	 * @param int $sender_id Sender user ID.
 	 */
 	public static function on_message_sent( $msg_id, $cid, $sender_id ) {
+		if ( ! WPSiteChat_Settings::get( 'fcm_enabled' ) ) {
+			return;
+		}
+		if ( '' === trim( (string) WPSiteChat_Settings::get( 'fcm_service_account' ) ) ) {
+			return;
+		}
+		self::$queue[] = array( (int) $msg_id, (int) $cid, (int) $sender_id );
+		if ( ! self::$shutdown_hooked ) {
+			self::$shutdown_hooked = true;
+			add_action( 'shutdown', array( __CLASS__, 'flush_queue' ), 99 );
+		}
+	}
+
+	/**
+	 * Flushes queued push notifications after finishing the client response when possible.
+	 */
+	public static function flush_queue() {
+		if ( empty( self::$queue ) ) {
+			return;
+		}
+		$items       = self::$queue;
+		self::$queue = array();
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			litespeed_finish_request();
+		}
+		foreach ( $items as $item ) {
+			self::deliver_message( $item[0], $item[1], $item[2] );
+		}
+	}
+
+	/**
+	 * Sends push notifications for a single message.
+	 *
+	 * @param int $msg_id    Message ID.
+	 * @param int $cid       Conversation ID.
+	 * @param int $sender_id Sender user ID.
+	 */
+	public static function deliver_message( $msg_id, $cid, $sender_id ) {
 		global $wpdb;
 		if ( ! WPSiteChat_Settings::get( 'fcm_enabled' ) ) {
 			return;
@@ -256,8 +310,61 @@ class WPSiteChat_Push {
 			'text'   => (string) $text,
 		);
 		$url    = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode( $sa['project_id'] ) . '/messages:send';
+		if ( count( $eligible ) > 1 && class_exists( 'WpOrg\\Requests\\Requests' ) ) {
+			self::send_batch( $url, $access_token, $eligible, $data );
+			return;
+		}
 		foreach ( $eligible as $device_token ) {
 			self::send_one( $url, $access_token, $device_token, $data );
+		}
+	}
+
+	/**
+	 * Sends FCM HTTP v1 data messages concurrently using Requests::request_multiple.
+	 *
+	 * @param string $url           FCM endpoint.
+	 * @param string $access_token  OAuth2 bearer token.
+	 * @param array  $device_tokens Target device tokens.
+	 * @param array  $data          String key-value data payload.
+	 */
+	private static function send_batch( $url, $access_token, array $device_tokens, array $data ) {
+		$headers  = array(
+			'Authorization' => 'Bearer ' . $access_token,
+			'Content-Type'  => 'application/json; charset=utf-8',
+		);
+		$requests = array();
+		foreach ( $device_tokens as $device_token ) {
+			$payload                   = array(
+				'message' => array(
+					'token'   => $device_token,
+					'data'    => $data,
+					'android' => array(
+						'priority' => 'HIGH',
+					),
+				),
+			);
+			$requests[ $device_token ] = array(
+				'url'     => $url,
+				'headers' => $headers,
+				'data'    => wp_json_encode( $payload ),
+				'type'    => 'POST',
+			);
+		}
+		$responses = WpOrg\Requests\Requests::request_multiple(
+			$requests,
+			array(
+				'timeout' => 3,
+			)
+		);
+		foreach ( $responses as $device_token => $res ) {
+			if ( ! is_object( $res ) || ! isset( $res->status_code ) ) {
+				continue;
+			}
+			$code = (int) $res->status_code;
+			$body = isset( $res->body ) ? (string) $res->body : '';
+			if ( 404 === $code || false !== strpos( $body, 'UNREGISTERED' ) || ( 400 === $code && false !== strpos( $body, 'not a valid FCM registration token' ) ) ) {
+				self::delete_token( (string) $device_token );
+			}
 		}
 	}
 
