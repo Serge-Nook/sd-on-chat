@@ -45,9 +45,13 @@ class WPSiteChat_Push {
 		if ( ! $user_id || strlen( $token ) < 20 || strlen( $token ) > 255 || ! preg_match( '/^[A-Za-z0-9_:\-.]+$/', $token ) ) {
 			return false;
 		}
-		$table        = WPSiteChat_DB::table( 'push_tokens' );
-		$now          = WPSiteChat_DB::now();
-		$raw_session  = function_exists( 'wp_get_session_token' ) ? (string) wp_get_session_token() : '';
+		$table       = WPSiteChat_DB::table( 'push_tokens' );
+		$now         = WPSiteChat_DB::now();
+		$raw_session = function_exists( 'wp_get_session_token' ) ? (string) wp_get_session_token() : '';
+		if ( '' === $raw_session && function_exists( 'wp_parse_auth_cookie' ) ) {
+			$parsed      = wp_parse_auth_cookie( '', 'logged_in' );
+			$raw_session = is_array( $parsed ) && ! empty( $parsed['token'] ) ? (string) $parsed['token'] : '';
+		}
 		$session_hash = '' !== $raw_session ? hash( 'sha256', $raw_session ) : '';
 		$ok           = $wpdb->query(
 			$wpdb->prepare(
@@ -276,15 +280,18 @@ class WPSiteChat_Push {
 				continue;
 			}
 			$shash = isset( $r->session_hash ) ? (string) $r->session_hash : '';
+			if ( ! array_key_exists( $uid, $sessions ) ) {
+				$meta             = get_user_meta( $uid, 'session_tokens', true );
+				$sessions[ $uid ] = is_array( $meta ) ? $meta : array();
+			}
 			if ( '' !== $shash ) {
-				if ( ! array_key_exists( $uid, $sessions ) ) {
-					$meta             = get_user_meta( $uid, 'session_tokens', true );
-					$sessions[ $uid ] = is_array( $meta ) ? $meta : array();
-				}
 				if ( empty( $sessions[ $uid ][ $shash ] ) || ( isset( $sessions[ $uid ][ $shash ]['expiration'] ) && (int) $sessions[ $uid ][ $shash ]['expiration'] < $now_ts ) ) {
 					self::delete_token( (string) $r->token );
 					continue;
 				}
+			} elseif ( empty( $sessions[ $uid ] ) ) {
+				self::delete_token( (string) $r->token );
+				continue;
 			}
 			$eligible[] = (string) $r->token;
 		}
